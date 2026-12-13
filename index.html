@@ -55,6 +55,10 @@ nav{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.88);backdrop-f
 .lang{display:flex;background:#f1eaff;border-radius:999px;padding:3px;margin-left:6px}
 .lang button{border:0;background:transparent;font-weight:800;padding:6px 12px;border-radius:999px;cursor:pointer;color:var(--muted);min-height:36px}
 .lang button.on{background:#fff;color:var(--purple);box-shadow:0 2px 8px rgba(80,40,160,.18)}
+.nav-share{display:inline-flex;align-items:center;gap:7px;border:0;cursor:pointer;font-weight:900;padding:10px 18px;border-radius:999px;background:linear-gradient(90deg,var(--purple),var(--pink));color:#fff;box-shadow:0 8px 20px rgba(150,60,200,.35);min-height:44px;font-size:.95rem;flex:none}
+.nav-share:active{transform:scale(.96)}
+.nav-share .share-ic{width:18px;height:18px}
+@media(max-width:680px){.nav-share{padding:10px 12px}.nav-share span{display:none}}
 @media(max-width:680px){.nav-links a.hide-m{display:none}.nav-in{gap:8px;padding:10px 12px}.logo{font-size:1.12rem;gap:6px}.logo .dots{width:28px;height:28px}.nav-links a{padding:8px 8px}.lang button{padding:6px 8px;font-size:.88rem}.lang{margin-left:2px}}
 @media(max-width:560px){.nav-links a{display:none}.logo{font-size:1.05rem}.lang button{padding:6px 7px}}
 
@@ -133,7 +137,7 @@ nav{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.88);backdrop-f
 .legend i{display:inline-block;width:14px;height:14px;border-radius:5px;vertical-align:-2px;margin-right:6px}
 .cal-note{margin-top:12px;font-size:.9rem;color:var(--amber);font-weight:700;display:none}
 label{display:block;font-weight:800;margin:16px 0 7px;font-size:.96rem}
-input[type=text],input[type=tel],select,textarea{width:100%;padding:13px 15px;border:2px solid var(--line);border-radius:16px;background:#fbfaff;color:var(--ink)}
+input[type=text],input[type=tel],input[type=search],select,textarea{width:100%;padding:13px 15px;border:2px solid var(--line);border-radius:16px;background:#fbfaff;color:var(--ink)}
 input:focus,select:focus,textarea:focus{outline:none;border-color:var(--purple)}
 textarea{min-height:92px;resize:vertical}
 .sel-date{background:#f1eaff;border-radius:16px;padding:14px 16px;font-weight:800;color:var(--purple);display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
@@ -180,7 +184,23 @@ footer .admin-link{background:none;border:0;color:var(--muted);cursor:pointer;te
 .bk{border:2px solid var(--line);border-radius:18px;padding:16px;margin-top:14px}
 .bk-top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
 .bk .st{font-size:.8rem;font-weight:900;padding:4px 11px;border-radius:999px;text-transform:uppercase}
-.st.pending{background:#fff3d6;color:#92600a}.st.confirmed{background:#e4f8ee;color:#065f46}.st.cancelled{background:#ffe3e3;color:#b91c1c}
+.st.pending{background:#fff3d6;color:#92600a}.st.confirmed{background:#e4f8ee;color:#065f46}.st.cancelled{background:#ffe3e3;color:#b91c1c}.st.completed{background:#e9e4ff;color:#5b21b6}
+.b-complete{background:linear-gradient(90deg,var(--teal),var(--purple));color:#fff}.b-restore{background:#e9e4ff;color:#5b21b6}
+.admin-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:10px;margin-top:18px}
+.stat{border-radius:18px;padding:14px 10px;text-align:center;background:#f6f2ff}
+.stat b{display:block;font-size:1.7rem;line-height:1.1;font-weight:900}
+.stat span{font-size:.8rem;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.02em}
+.stat.s-total{background:#f1eaff}.stat.s-total b{color:var(--purple)}
+.stat.s-pending{background:#fff3d6}.stat.s-pending b{color:#92600a}
+.stat.s-confirmed{background:#e4f8ee}.stat.s-confirmed b{color:#065f46}
+.stat.s-completed{background:#e9e4ff}.stat.s-completed b{color:#5b21b6}
+.stat.s-cancelled{background:#ffe3e3}.stat.s-cancelled b{color:#b91c1c}
+.admin-search{margin-top:16px}
+.filter-chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.filter-chips button{border:2px solid var(--line);background:#fff;border-radius:999px;padding:8px 18px;font-weight:900;cursor:pointer;color:var(--muted);min-height:42px}
+.filter-chips button.on{background:linear-gradient(90deg,var(--purple),var(--pink));color:#fff;border-color:transparent}
+.filter-chips .cnt{display:inline-block;background:rgba(255,255,255,.35);border-radius:999px;padding:0 8px;margin-left:5px;font-size:.85em}
+.filter-chips button:not(.on) .cnt{background:#f1eaff;color:var(--purple)}
 .bk p{margin:5px 0;color:var(--muted)}
 .bk-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .bk-actions button{border:0;border-radius:999px;padding:10px 18px;font-weight:900;cursor:pointer;min-height:42px}
@@ -206,6 +226,17 @@ footer .admin-link{background:none;border:0;color:var(--muted);cursor:pointer;te
 .toast.show{opacity:1;transform:translate(-50%,0)}
 .toast.err{background:#b91c1c}
 @media (prefers-reduced-motion:reduce){.toast{transition:none}}
+.share-ic{width:20px;height:20px;flex:none}
+.footer-share{display:inline-flex;align-items:center;gap:9px;border:0;cursor:pointer;font-weight:900;padding:14px 28px;border-radius:999px;background:linear-gradient(90deg,var(--purple),var(--pink));color:#fff;box-shadow:0 12px 26px rgba(150,60,200,.35);margin:8px 0 4px}
+.footer-share:active{transform:scale(.97)}
+.share-box{max-width:440px}
+.share-url{background:#f1eaff;color:var(--purple);font-weight:800;border-radius:14px;padding:11px 16px;margin:14px 0 6px;text-align:center;word-break:break-all}
+.share-list{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+.share-item{display:flex;align-items:center;gap:14px;width:100%;text-align:left;text-decoration:none;background:#fbfaff;border:2px solid var(--line);border-radius:18px;padding:13px 16px;font-weight:900;color:var(--ink);cursor:pointer;font-size:1rem}
+.share-item:hover{border-color:var(--purple)}
+.share-badge{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:900;font-size:1.15rem}
+.share-badge svg{width:22px;height:22px;fill:#fff}
+.sb-fb{background:#1877f2}.sb-wa{background:#25d366}.sb-ms{background:linear-gradient(135deg,#00b2ff,#a033ff 60%,#ff5280)}.sb-tg{background:#229ed9}.sb-x{background:#000}.sb-copy{background:linear-gradient(135deg,var(--purple),var(--pink))}
 </style>
 </head>
 <body>
@@ -217,6 +248,7 @@ footer .admin-link{background:none;border:0;color:var(--muted);cursor:pointer;te
       <a href="#services" class="hide-m" data-i18n="navServices">Services</a>
       <a href="#book" data-i18n="navBook">Book</a>
       <a href="#contact" class="hide-m" data-i18n="navContact">Contact</a>
+      <button class="nav-share share-open" type="button" aria-label="Share"><svg class="share-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg><span data-i18n="shareBtn">Share</span></button>
       <div class="lang" role="group" aria-label="Language">
         <button id="langEn" class="on" type="button" data-lang="en">EN</button>
         <button id="langLt" type="button" data-lang="lt">LT</button>
@@ -345,6 +377,8 @@ footer .admin-link{background:none;border:0;color:var(--muted);cursor:pointer;te
           <input id="fName" type="text" autocomplete="name" required maxlength="80" data-i18n-ph="namePh" placeholder="e.g. Sarah">
           <label for="fPhone" data-i18n="fPhone">Phone number</label>
           <input id="fPhone" type="tel" autocomplete="tel" required maxlength="30" placeholder="07…">
+          <label for="fPostcode" data-i18n="fPostcode">Event postcode</label>
+          <input id="fPostcode" type="text" autocomplete="postal-code" required maxlength="12" autocapitalize="characters" spellcheck="false" data-i18n-ph="postcodePh" placeholder="e.g. PE1 2AB">
           <label for="fMsg" data-i18n="fMsg">Tell us about your party (optional)</label>
           <textarea id="fMsg" maxlength="600" data-i18n-ph="fMsgPh" placeholder="Birthday age, venue area, start time, questions…"></textarea>
           <button class="btn submit" id="submitBtn" type="submit" data-i18n="submit">Send booking request 🎈</button>
@@ -394,6 +428,8 @@ footer .admin-link{background:none;border:0;color:var(--muted);cursor:pointer;te
 <footer>
   <div class="wrap">
     <p>🫧 <strong>Bubble Mania</strong> · <span data-i18n="footSlogan">Big Smiles. Big Fun. Big Memories.</span></p>
+    <button class="footer-share share-open" type="button"><svg class="share-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg><span data-i18n="shareBtn">Share</span></button>
+    <br>
     <button class="admin-link" id="adminOpen" type="button">Admin</button>
   </div>
 </footer>
@@ -411,16 +447,35 @@ footer .admin-link{background:none;border:0;color:var(--muted);cursor:pointer;te
       <div class="msg" id="adminMsg"></div>
     </div>
     <div id="adminList" style="display:none">
+      <div class="admin-stats" id="adminStats"></div>
+      <input class="admin-search" id="adminSearch" type="search" autocomplete="off" spellcheck="false" placeholder="🔍 Search by phone, postcode or name…">
       <div class="admin-tabs" role="tablist">
         <button id="tabUpcoming" type="button" class="on" role="tab" aria-selected="true"></button>
         <button id="tabHistory" type="button" role="tab" aria-selected="false"></button>
       </div>
+      <div class="filter-chips" id="historyChips" style="display:none"></div>
       <div id="adminItems"></div>
       <div class="row">
         <button class="btn btn-light" id="adminRefresh" type="button" data-i18n="adminRefresh">↻ Refresh</button>
         <button class="btn btn-light" data-close type="button" data-i18n="adminClose">Close</button>
       </div>
     </div>
+  </div>
+</div>
+
+<div class="modal" id="shareModal" role="dialog" aria-modal="true" aria-labelledby="shareTitle">
+  <div class="modal-box share-box">
+    <h3 id="shareTitle" data-i18n="shareTitle">Share with friends! 🎈</h3>
+    <div class="share-url">is.gd/bubblemaniauk</div>
+    <div class="share-list">
+      <a class="share-item" id="shareFb" target="_blank" rel="noopener" href="#"><span class="share-badge sb-fb">f</span>Facebook</a>
+      <a class="share-item" id="shareWa" target="_blank" rel="noopener" href="#"><span class="share-badge sb-wa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1.1 2.2 1.4 2.5 1.6.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.1Z"/></svg></span>WhatsApp</a>
+      <a class="share-item" id="shareMs" href="#"><span class="share-badge sb-ms"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C6.4 2 2 6.1 2 11.2c0 2.9 1.4 5.5 3.7 7.1V22l3.4-1.9c.9.3 1.9.4 2.9.4 5.6 0 10-4.1 10-9.2S17.6 2 12 2Zm1.1 12.5-2.6-2.7-5 2.7 5.5-5.8 2.6 2.7 4.9-2.7-5.4 5.8Z"/></svg></span>Messenger</a>
+      <a class="share-item" id="shareTg" target="_blank" rel="noopener" href="#"><span class="share-badge sb-tg"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.9 3.3 2.7 10.7c-1 .4-1 1.9.1 2.2l4.8 1.5 1.9 5.7c.3.8 1.3 1 2 .4l2.6-2.5 4.9 3.6c.8.6 2 .2 2.2-.8l2.5-16.3c.2-1.1-.8-1.9-1.8-1.2ZM8.5 13.7l9.5-6c.2-.1.4.2.2.3l-8 7.3-.3 3.1-1.4-4.7Z"/></svg></span>Telegram</a>
+      <a class="share-item" id="shareX" target="_blank" rel="noopener" href="#"><span class="share-badge sb-x">𝕏</span>X</a>
+      <button class="share-item" id="shareCopy" type="button"><span class="share-badge sb-copy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 1H4a2 2 0 0 0-2 2v14h2V3h12V1Zm3 4H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2Zm0 16H8V7h11v14Z"/></svg></span><span data-i18n="copyLink">Copy link</span></button>
+    </div>
+    <div class="row"><button class="btn btn-light" id="shareClose" type="button" data-i18n="adminClose">Close</button></div>
   </div>
 </div>
 
@@ -511,6 +566,7 @@ lt:{
   optBubble:"🫧 Burbulų namelis (Bubble House)", optFoam:"☁️ Putų vakarėlis (Foam Party)", optBouncy:"🏰 Pripučiama pilis (Bouncy Castle)",
   namePh:"pvz. Gabrielė",
   gal1:"🫧 Burbulų namelis", gal2:"☁️ Putų vakarėlis", gal3:"🏰 Pripučiama pilis",
+  shareBtn:"Dalintis", shareTitle:"Pasidalinkite su draugais! 🎈", copyLink:"Kopijuoti nuorodą",
   adminCodeLbl:"Kodas", adminGo:"Atidaryti rezervacijas", adminClose:"Uždaryti", adminRefresh:"↻ Atnaujinti"
 },
 ru:{
@@ -570,6 +626,7 @@ ru:{
   cCall:"Позвоните или напишите", cFb:"Написать Bubble Mania в Facebook →",
   cArea:"Район", cAreaD:"Peterborough и окрестности, Великобритания",
   footSlogan:"Большие улыбки. Большое веселье. Большие воспоминания.",
+  shareBtn:"Поделиться", shareTitle:"Поделитесь с друзьями! 🎈", copyLink:"Скопировать ссылку",
   adminCodeLbl:"Код", adminGo:"Открыть бронирования", adminClose:"Закрыть", adminRefresh:"↻ Обновить"
 },
 lv:{
@@ -629,6 +686,7 @@ lv:{
   cCall:"Zvaniet vai rakstiet", cFb:"Rakstīt Bubble Mania Facebook →",
   cArea:"Rajons", cAreaD:"Peterborough un apkārtējās vietas, Lielbritānija",
   footSlogan:"Lieli smaidi. Liela jautrība. Lielas atmiņas.",
+  shareBtn:"Dalīties", shareTitle:"Dalieties ar draugiem! 🎈", copyLink:"Kopēt saiti",
   adminCodeLbl:"Kods", adminGo:"Atvērt rezervācijas", adminClose:"Aizvērt", adminRefresh:"↻ Atsvaidzināt"
 },
 pl:{
@@ -688,6 +746,7 @@ pl:{
   cCall:"Zadzwoń lub napisz", cFb:"Napisz do Bubble Mania na Facebooku →",
   cArea:"Obszar", cAreaD:"Peterborough i okolice, Wielka Brytania",
   footSlogan:"Wielkie uśmiechy. Wielka zabawa. Wielkie wspomnienia.",
+  shareBtn:"Udostępnij", shareTitle:"Udostępnij znajomym! 🎈", copyLink:"Kopiuj link",
   adminCodeLbl:"Kod", adminGo:"Otwórz rezerwacje", adminClose:"Zamknij", adminRefresh:"↻ Odśwież"
 }};
 var DYN = {
@@ -713,6 +772,7 @@ var DYN = {
     wrongCode:"Wrong code — try again.", connFail:"Could not connect. Check internet and try again.",
     status:{pending:"pending",confirmed:"confirmed",cancelled:"cancelled"},
     prevMonth:"Previous month", nextMonth:"Next month",
+    shareText:"🎈 Bubble House, Foam Party & Bouncy Castle hire in Peterborough — book your party date with Bubble Mania!", copied:"✓ Link copied!", copyFail:"Could not copy — the link is is.gd/bubblemaniauk",
     title:"Bubble Mania — Party Fun in Peterborough"
   },
   lt:{
@@ -737,6 +797,7 @@ var DYN = {
     wrongCode:"Neteisingas kodas — bandykite dar kartą.", connFail:"Nepavyko prisijungti. Patikrinkite internetą ir bandykite dar kartą.",
     status:{pending:"laukia",confirmed:"patvirtinta",cancelled:"atšaukta"},
     prevMonth:"Ankstesnis mėnuo", nextMonth:"Kitas mėnuo",
+    shareText:"🎈 Burbulų namelis, putų vakarėlis ir pripučiama pilis Peterborough — rezervuokite savo šventės datą Bubble Mania!", copied:"✓ Nuoroda nukopijuota!", copyFail:"Nepavyko nukopijuoti — nuoroda: is.gd/bubblemaniauk",
     title:"Bubble Mania — švenčių pramogos Peterborough"
   },
   ru:{
@@ -761,6 +822,7 @@ var DYN = {
     wrongCode:"Неверный код — попробуйте ещё раз.", connFail:"Не удалось подключиться. Проверьте интернет и попробуйте ещё раз.",
     status:{pending:"ожидает",confirmed:"подтверждено",cancelled:"отменено"},
     prevMonth:"Предыдущий месяц", nextMonth:"Следующий месяц",
+    shareText:"🎈 Бабл-хаус, пенная вечеринка и батут в Peterborough — забронируйте дату праздника в Bubble Mania!", copied:"✓ Ссылка скопирована!", copyFail:"Не удалось скопировать — ссылка: is.gd/bubblemaniauk",
     title:"Bubble Mania — детские праздники в Peterborough"
   },
   lv:{
@@ -785,6 +847,7 @@ var DYN = {
     wrongCode:"Nepareizs kods — mēģiniet vēlreiz.", connFail:"Neizdevās izveidot savienojumu. Pārbaudiet internetu un mēģiniet vēlreiz.",
     status:{pending:"gaida",confirmed:"apstiprināts",cancelled:"atcelts"},
     prevMonth:"Iepriekšējais mēnesis", nextMonth:"Nākamais mēnesis",
+    shareText:"🎈 Burbuļu mājiņa, putu ballīte un piepūšamā pils Peterborough — rezervējiet svētku datumu Bubble Mania!", copied:"✓ Saite nokopēta!", copyFail:"Neizdevās nokopēt — saite: is.gd/bubblemaniauk",
     title:"Bubble Mania — svētku jautrība Peterborough"
   },
   pl:{
@@ -809,9 +872,57 @@ var DYN = {
     wrongCode:"Błędny kod — spróbuj ponownie.", connFail:"Nie udało się połączyć. Sprawdź internet i spróbuj ponownie.",
     status:{pending:"oczekuje",confirmed:"potwierdzona",cancelled:"anulowana"},
     prevMonth:"Poprzedni miesiąc", nextMonth:"Następny miesiąc",
+    shareText:"🎈 Bubble House, impreza w pianie i dmuchany zamek w Peterborough — zarezerwuj termin imprezy w Bubble Mania!", copied:"✓ Link skopiowany!", copyFail:"Nie udało się skopiować — link: is.gd/bubblemaniauk",
     title:"Bubble Mania — atrakcje na imprezy w Peterborough"
   }
 };
+
+/* ---- extra strings: completed / stats / search / postcode ---- */
+var EXTRA_STATIC = {
+  lt:{fPostcode:"Renginio pašto kodas (postcode)",postcodePh:"pvz. PE1 2AB"},
+  ru:{fPostcode:"Почтовый индекс мероприятия",postcodePh:"например, PE1 2AB"},
+  lv:{fPostcode:"Pasākuma pasta indekss",postcodePh:"piemēram, PE1 2AB"},
+  pl:{fPostcode:"Kod pocztowy imprezy",postcodePh:"np. PE1 2AB"}
+};
+Object.keys(EXTRA_STATIC).forEach(function(l){ Object.assign(I18N[l], EXTRA_STATIC[l]); });
+var EXTRA_DYN = {
+  en:{completeBtn:"✓ Mark completed",restoreBtn:"↩ Restore to confirmed",
+    completedToast:"✓ Marked completed — moved to History",restoredToast:"↩ Restored to confirmed",
+    statTotal:"Total booked",statPending:"Pending",statConfirmed:"Confirmed",statCompleted:"Completed",statCancelled:"Cancelled",
+    searchPh:"🔍 Search by phone, postcode or name…",filterAll:"All",filterCompleted:"Completed",filterCancelled:"Cancelled",
+    noResults:"No bookings match your search.",postcodeLbl:"📍 Postcode: ",
+    noCompleted:"No completed bookings yet.",noCancelled:"No cancelled bookings yet."},
+  lt:{completeBtn:"✓ Pažymėti atliktu",restoreBtn:"↩ Grąžinti į patvirtintus",
+    completedToast:"✓ Pažymėta atliktu — perkelta į Istoriją",restoredToast:"↩ Grąžinta į patvirtintus",
+    statTotal:"Iš viso užsakyta",statPending:"Laukia",statConfirmed:"Patvirtinta",statCompleted:"Atlikta",statCancelled:"Atšaukta",
+    searchPh:"🔍 Paieška pagal tel. nr., pašto kodą ar vardą…",filterAll:"Visi",filterCompleted:"Atlikti",filterCancelled:"Atšaukti",
+    noResults:"Pagal paiešką nieko nerasta.",postcodeLbl:"📍 Pašto kodas: ",
+    noCompleted:"Atliktų rezervacijų dar nėra.",noCancelled:"Atšauktų rezervacijų dar nėra."},
+  ru:{completeBtn:"✓ Отметить выполненным",restoreBtn:"↩ Вернуть в подтверждённые",
+    completedToast:"✓ Отмечено выполненным — перенесено в Историю",restoredToast:"↩ Возвращено в подтверждённые",
+    statTotal:"Всего заявок",statPending:"Ожидает",statConfirmed:"Подтверждено",statCompleted:"Выполнено",statCancelled:"Отменено",
+    searchPh:"🔍 Поиск по телефону, индексу или имени…",filterAll:"Все",filterCompleted:"Выполненные",filterCancelled:"Отменённые",
+    noResults:"По запросу ничего не найдено.",postcodeLbl:"📍 Почтовый индекс: ",
+    noCompleted:"Выполненных бронирований пока нет.",noCancelled:"Отменённых бронирований пока нет."},
+  lv:{completeBtn:"✓ Atzīmēt kā izpildītu",restoreBtn:"↩ Atgriezt apstiprinātajos",
+    completedToast:"✓ Atzīmēts kā izpildīts — pārvietots uz Vēsturi",restoredToast:"↩ Atgriezts apstiprinātajos",
+    statTotal:"Kopā rezervēts",statPending:"Gaida",statConfirmed:"Apstiprināts",statCompleted:"Izpildīts",statCancelled:"Atcelts",
+    searchPh:"🔍 Meklēt pēc tālruņa, pasta indeksa vai vārda…",filterAll:"Visi",filterCompleted:"Izpildītie",filterCancelled:"Atceltie",
+    noResults:"Pēc meklēšanas nekas nav atrasts.",postcodeLbl:"📍 Pasta indekss: ",
+    noCompleted:"Izpildītu rezervāciju vēl nav.",noCancelled:"Atceltu rezervāciju vēl nav."},
+  pl:{completeBtn:"✓ Oznacz jako zrealizowane",restoreBtn:"↩ Przywróć do potwierdzonych",
+    completedToast:"✓ Oznaczono jako zrealizowane — przeniesiono do Historii",restoredToast:"↩ Przywrócono do potwierdzonych",
+    statTotal:"Wszystkie",statPending:"Oczekuje",statConfirmed:"Potwierdzone",statCompleted:"Zrealizowane",statCancelled:"Anulowane",
+    searchPh:"🔍 Szukaj po telefonie, kodzie pocztowym lub imieniu…",filterAll:"Wszystkie",filterCompleted:"Zrealizowane",filterCancelled:"Anulowane",
+    noResults:"Brak rezerwacji pasujących do wyszukiwania.",postcodeLbl:"📍 Kod pocztowy: ",
+    noCompleted:"Brak zrealizowanych rezerwacji.",noCancelled:"Brak anulowanych rezerwacji."}
+};
+var EXTRA_STATUS = {en:"completed",lt:"atlikta",ru:"выполнено",lv:"izpildīts",pl:"zrealizowana"};
+Object.keys(EXTRA_DYN).forEach(function(l){
+  Object.assign(DYN[l], EXTRA_DYN[l]);
+  DYN[l].status.completed = EXTRA_STATUS[l];
+});
+
 var lang = "en";
 var enCache = {};
 document.querySelectorAll("[data-i18n]").forEach(function(el){ enCache[el.getAttribute("data-i18n")] = el.innerHTML; });
@@ -836,9 +947,11 @@ function setLang(l){
     var k = el.getAttribute("data-i18n-ph");
     el.setAttribute("placeholder", (I18N[l] && I18N[l][k]) ? I18N[l][k] : (enCache["ph:"+k]||""));
   });
+  var srch = document.getElementById("adminSearch");
+  if(srch) srch.setAttribute("placeholder", t().searchPh);
   document.getElementById("calPrev").setAttribute("aria-label", t().prevMonth);
   document.getElementById("calNext").setAttribute("aria-label", t().nextMonth);
-  renderCal(); updateSelBox();
+  renderCal(); updateSelBox(); updateShareLinks();
   if(typeof adminBookings !== "undefined" && adminBookings) renderAdmin(adminBookings);
 }
 document.querySelectorAll(".lang button[data-lang]").forEach(function(b){
@@ -938,6 +1051,7 @@ function loadTaken(){
     taken = {};
     (Array.isArray(data) ? data : []).forEach(function(r){
       if(!r || !r.booking_date) return;
+      if(r.status !== "pending" && r.status !== "confirmed") return;
       if(r.status === "confirmed" || !taken[r.booking_date]) taken[r.booking_date] = r.status;
     });
     document.getElementById("calNote").style.display = "none";
@@ -973,7 +1087,8 @@ document.getElementById("bookForm").addEventListener("submit", function(e){
     p_service: document.getElementById("fService").value,
     p_name: document.getElementById("fName").value.trim(),
     p_phone: document.getElementById("fPhone").value.trim(),
-    p_message: document.getElementById("fMsg").value.trim()
+    p_message: document.getElementById("fMsg").value.trim(),
+    p_postcode: document.getElementById("fPostcode").value.trim().toUpperCase()
   }).then(function(res){
     btn.disabled = false; btn.textContent = orig;
     if(res && res.ok){
@@ -1007,6 +1122,8 @@ function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, function(c){ re
 
 var adminBookings = null;
 var adminTab = "upcoming";
+var adminSearchQ = "";
+var historyFilter = "all";
 var noteDrafts = {};
 
 var toastTimer = null;
@@ -1032,7 +1149,7 @@ function splitBookings(bookings){
   var upcoming = [], history = [];
   bookings.forEach(function(b){
     var ds = String(b.booking_date || "").slice(0,10);
-    if(ds >= todayStr && b.status !== "cancelled") upcoming.push(b);
+    if(ds >= todayStr && (b.status === "pending" || b.status === "confirmed")) upcoming.push(b);
     else history.push(b);
   });
   var rank = { pending:0, confirmed:1, cancelled:2 };
@@ -1049,9 +1166,31 @@ function splitBookings(bookings){
   return { upcoming: upcoming, history: history };
 }
 
+function normQ(v){ return String(v||"").toLowerCase().replace(/[\s\-()]/g,""); }
+function matchesSearch(b){
+  var q = adminSearchQ.trim().toLowerCase();
+  if(!q) return true;
+  var nq = normQ(q);
+  if(String(b.name||"").toLowerCase().indexOf(q) >= 0) return true;
+  if(nq && normQ(b.phone).indexOf(nq) >= 0) return true;
+  if(nq && normQ(b.postcode).indexOf(nq) >= 0) return true;
+  return false;
+}
+function renderStats(bookings){
+  var c = { total: bookings.length, pending:0, confirmed:0, completed:0, cancelled:0 };
+  bookings.forEach(function(b){ if(c[b.status] != null) c[b.status]++; });
+  var defs = [["s-total",c.total,t().statTotal],["s-pending",c.pending,t().statPending],
+    ["s-confirmed",c.confirmed,t().statConfirmed],["s-completed",c.completed,t().statCompleted],
+    ["s-cancelled",c.cancelled,t().statCancelled]];
+  document.getElementById("adminStats").innerHTML = defs.map(function(d){
+    return '<div class="stat ' + d[0] + '"><b>' + d[1] + '</b><span>' + esc(d[2]) + '</span></div>';
+  }).join("");
+}
 function renderAdmin(bookings){
   adminBookings = bookings;
-  var parts = splitBookings(bookings);
+  renderStats(bookings);
+  var filtered = bookings.filter(matchesSearch);
+  var parts = splitBookings(filtered);
   var tabU = document.getElementById("tabUpcoming");
   var tabH = document.getElementById("tabHistory");
   tabU.innerHTML = esc(t().tabUpcoming) + '<span class="cnt">' + parts.upcoming.length + '</span>';
@@ -1061,10 +1200,33 @@ function renderAdmin(bookings){
   tabU.setAttribute("aria-selected", adminTab === "upcoming" ? "true" : "false");
   tabH.setAttribute("aria-selected", adminTab === "history" ? "true" : "false");
 
-  var list = adminTab === "upcoming" ? parts.upcoming : parts.history;
+  var chipsBox = document.getElementById("historyChips");
+  if(adminTab === "history"){
+    chipsBox.style.display = "flex";
+    var nComp = parts.history.filter(function(b){ return b.status === "completed"; }).length;
+    var nCanc = parts.history.filter(function(b){ return b.status === "cancelled"; }).length;
+    chipsBox.innerHTML = "";
+    [["all",t().filterAll,parts.history.length],["completed",t().filterCompleted,nComp],["cancelled",t().filterCancelled,nCanc]].forEach(function(cfg){
+      var chip = document.createElement("button");
+      chip.type = "button";
+      chip.className = historyFilter === cfg[0] ? "on" : "";
+      chip.innerHTML = esc(cfg[1]) + '<span class="cnt">' + cfg[2] + '</span>';
+      chip.addEventListener("click", function(){ historyFilter = cfg[0]; renderAdmin(adminBookings); });
+      chipsBox.appendChild(chip);
+    });
+  } else {
+    chipsBox.style.display = "none";
+  }
+  var list = adminTab === "upcoming" ? parts.upcoming
+    : parts.history.filter(function(b){ return historyFilter === "all" || b.status === historyFilter; });
   var box = document.getElementById("adminItems");
   if(!list.length){
-    box.innerHTML = "<p style='margin-top:16px'>" + esc(adminTab === "upcoming" ? t().noUpcoming : t().noHistory) + "</p>";
+    var emptyTxt = adminSearchQ.trim() ? t().noResults
+      : adminTab === "upcoming" ? t().noUpcoming
+      : historyFilter === "completed" ? t().noCompleted
+      : historyFilter === "cancelled" ? t().noCancelled
+      : t().noHistory;
+    box.innerHTML = "<p style='margin-top:16px'>" + esc(emptyTxt) + "</p>";
     return;
   }
   box.innerHTML = "";
@@ -1078,18 +1240,34 @@ function renderAdmin(bookings){
       '<span class="st ' + esc(b.status) + '">' + esc(t().status[b.status] || b.status) + '</span></div>' +
       '<p>' + esc(svc) + '</p>' +
       '<p><strong>' + esc(b.name) + '</strong> · <a href="tel:' + esc(String(b.phone||"").replace(/\s/g,"")) + '">' + esc(b.phone) + '</a></p>' +
+      (b.postcode ? '<p><strong>' + esc(t().postcodeLbl + b.postcode) + '</strong></p>' : '') +
       (b.message ? '<p>' + esc(b.message) + '</p>' : '') +
       (created ? '<p class="created">' + esc(t().createdOn + created) + '</p>' : '');
     var actions = document.createElement("div"); actions.className = "bk-actions";
-    [["confirmed",t().confirmBtn,"b-confirm"],["pending",t().pendingBtn,"b-pend"],["cancelled",t().cancelBtn,"b-cancel"]].forEach(function(cfg){
-      if(b.status === cfg[0]) return;
+    var cfgs;
+    if(b.status === "completed"){
+      cfgs = [["confirmed",t().restoreBtn,"b-restore"]];
+    } else {
+      cfgs = [];
+      if(b.status !== "confirmed") cfgs.push(["confirmed",t().confirmBtn,"b-confirm"]);
+      if(b.status !== "cancelled") cfgs.push(["completed",t().completeBtn,"b-complete"]);
+      if(b.status !== "pending") cfgs.push(["pending",t().pendingBtn,"b-pend"]);
+      if(b.status !== "cancelled") cfgs.push(["cancelled",t().cancelBtn,"b-cancel"]);
+    }
+    cfgs.forEach(function(cfg){
       var btn = document.createElement("button");
       btn.type = "button"; btn.className = cfg[2]; btn.textContent = cfg[1];
       btn.addEventListener("click", function(){
         btn.disabled = true;
+        var wasCompleted = b.status === "completed";
         rpc("bubble_admin_set_status", { p_code: adminCode, p_id: b.id, p_status: cfg[0] })
-          .then(function(){ loadAdmin(); loadTaken(); })
-          .catch(function(){ btn.disabled = false; });
+          .then(function(res){
+            if(res && res.ok === false){ btn.disabled = false; showToast(t().connFail, true); return; }
+            if(cfg[0] === "completed") showToast(t().completedToast, false);
+            else if(wasCompleted && cfg[0] === "confirmed") showToast(t().restoredToast, false);
+            loadAdmin(); loadTaken();
+          })
+          .catch(function(){ btn.disabled = false; showToast(t().connFail, true); });
       });
       actions.appendChild(btn);
     });
@@ -1146,6 +1324,10 @@ document.getElementById("tabUpcoming").addEventListener("click", function(){
 document.getElementById("tabHistory").addEventListener("click", function(){
   adminTab = "history"; if(adminBookings) renderAdmin(adminBookings);
 });
+document.getElementById("adminSearch").addEventListener("input", function(e){
+  adminSearchQ = e.target.value;
+  if(adminBookings) renderAdmin(adminBookings);
+});
 function loadAdmin(){
   return rpc("bubble_admin_list", { p_code: adminCode }).then(function(res){
     if(res && res.ok){
@@ -1168,6 +1350,57 @@ document.getElementById("adminGo").addEventListener("click", function(){
   });
 });
 document.getElementById("adminRefresh").addEventListener("click", function(){ loadAdmin(); loadTaken(); });
+
+/* ---------- share ---------- */
+var SHARE_URL = "https://is.gd/bubblemaniauk";
+var SHARE_TITLE = "Bubble Mania — Big Smiles. Big Fun. Big Memories.";
+var shareModal = document.getElementById("shareModal");
+function updateShareLinks(){
+  var text = t().shareText || "";
+  var u = encodeURIComponent(SHARE_URL);
+  var full = encodeURIComponent(text + " " + SHARE_URL);
+  document.getElementById("shareFb").href = "https://www.facebook.com/sharer/sharer.php?u=" + u;
+  document.getElementById("shareWa").href = "https://wa.me/?text=" + full;
+  document.getElementById("shareMs").href = "fb-messenger://share?link=" + u;
+  document.getElementById("shareTg").href = "https://t.me/share/url?url=" + u + "&text=" + encodeURIComponent(text);
+  document.getElementById("shareX").href = "https://x.com/intent/post?text=" + encodeURIComponent(text) + "&url=" + u;
+}
+function openShareMenu(){ updateShareLinks(); shareModal.classList.add("open"); }
+function closeShareMenu(){ shareModal.classList.remove("open"); }
+document.querySelectorAll(".share-open").forEach(function(b){
+  b.addEventListener("click", function(){
+    var isTouch = window.matchMedia && window.matchMedia("(pointer:coarse)").matches;
+    if(isTouch && navigator.share){
+      navigator.share({ title: SHARE_TITLE, text: t().shareText, url: SHARE_URL }).catch(function(err){
+        if(err && err.name === "AbortError") return;
+        openShareMenu();
+      });
+    } else {
+      openShareMenu();
+    }
+  });
+});
+document.getElementById("shareClose").addEventListener("click", closeShareMenu);
+shareModal.addEventListener("click", function(e){ if(e.target === shareModal) closeShareMenu(); });
+document.addEventListener("keydown", function(e){ if(e.key === "Escape"){ closeShareMenu(); closeAdmin(); } });
+["shareFb","shareWa","shareMs","shareTg","shareX"].forEach(function(id){
+  document.getElementById(id).addEventListener("click", function(){ setTimeout(closeShareMenu, 300); });
+});
+document.getElementById("shareCopy").addEventListener("click", function(){
+  function done(){ closeShareMenu(); showToast(t().copied, false); }
+  function fail(){
+    var ta = document.createElement("textarea");
+    ta.value = SHARE_URL; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    var ok = false;
+    try{ ok = document.execCommand("copy"); }catch(e){}
+    document.body.removeChild(ta);
+    if(ok) done(); else showToast(t().copyFail, true);
+  }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(SHARE_URL).then(done).catch(fail);
+  } else fail();
+});
 
 /* init */
 var savedLang = "en";
