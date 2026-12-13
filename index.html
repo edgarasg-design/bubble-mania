@@ -174,7 +174,8 @@ textarea{min-height:92px;resize:vertical}
 .msg{border-radius:16px;padding:16px;margin-top:18px;font-weight:700;display:none}
 .msg.ok{display:block;background:#e4f8ee;color:#065f46;border:2px solid #a7e8c8}
 .msg.err{display:block;background:#ffe9e9;color:#8f1d1d;border:2px solid #ffc4c4}
-.msg a{font-weight:900}
+.msg a{font-weight:900;white-space:nowrap}
+.msg .err-detail{display:block;margin-top:10px;font-size:.78rem;font-weight:600;opacity:.75;word-break:break-word}
 
 /* gallery */
 .gallery{columns:3;column-gap:16px;margin-top:32px}
@@ -333,6 +334,13 @@ footer .admin-link{background:none;border:0;color:var(--muted);cursor:pointer;te
 .bk-actions button,.bk-actions a{border:0;border-radius:999px;padding:10px 18px;font-weight:900;cursor:pointer;min-height:42px;display:inline-flex;align-items:center;text-decoration:none;font-size:.95rem}
 .b-wa{background:#25d366;color:#fff}.b-sms{background:#e3f2fd;color:#1565c0}.b-email{background:#f1eaff;color:var(--purple)}
 .b-confirm{background:var(--ok);color:#fff}.b-cancel{background:#ffe3e3;color:#b91c1c}.b-pend{background:#fff3d6;color:#92600a}
+.b-delete{background:#dc2626;color:#fff}
+.b-delete:disabled{opacity:.55;cursor:wait}
+.delete-modal{z-index:180}
+.delete-box{max-width:440px}
+.delete-warn{color:#8f1d1d;background:#ffe9e9;border:2px solid #ffc4c4;border-radius:16px;padding:14px 16px;font-weight:700;margin:14px 0 4px}
+.btn-delete{background:#dc2626;color:#fff}
+.btn-delete:disabled{opacity:.55;cursor:wait}
 .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
 .row .btn{flex:1;justify-content:center}
 .btn-purple{background:linear-gradient(90deg,var(--purple),var(--pink));color:#fff}
@@ -743,6 +751,17 @@ footer .admin-link{background:none;border:0;color:var(--muted);cursor:pointer;te
   <div class="lb-bar"><span id="lbCap"></span><span class="lb-count" id="lbCount"></span></div>
 </div>
 
+<div class="modal delete-modal" id="deleteModal" role="alertdialog" aria-modal="true" aria-labelledby="deleteTitle" aria-describedby="deleteWarnText">
+  <div class="modal-box delete-box">
+    <h3 id="deleteTitle">🗑 Delete this booking?</h3>
+    <p class="delete-warn" id="deleteWarnText"></p>
+    <div class="row">
+      <button class="btn btn-light" id="deleteCancel" type="button">Keep booking</button>
+      <button class="btn btn-delete" id="deleteConfirm" type="button">Yes, delete permanently</button>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -764,19 +783,50 @@ var CALLMEBOT_PHONE = "447853679897";
 var CALLMEBOT_APIKEY = "";
 
 function rpc(fn, args){
+  /* Plain-object headers + string body: the combination every Safari
+     version accepts. credentials:"omit" keeps iPhone Safari from
+     attaching/blocking on cookies for this cross-origin call. */
   return fetch(SUPABASE_URL + "/rest/v1/rpc/" + fn, {
     method: "POST",
+    mode: "cors",
+    credentials: "omit",
+    cache: "no-store",
     headers: {
       "apikey": SUPABASE_ANON_KEY,
       "Authorization": "Bearer " + SUPABASE_ANON_KEY,
-      "Content-Type": "application/json"
+      "Content-Type": "application/json",
+      "Accept": "application/json"
     },
     body: JSON.stringify(args || {})
   }).then(function(r){
-    return r.json().catch(function(){ return null; }).then(function(data){
-      if(!r.ok) throw new Error("rpc " + fn + " " + r.status);
+    return r.text().then(function(txt){
+      var data = null;
+      if(txt){ try{ data = JSON.parse(txt); }catch(e){ data = null; } }
+      if(!r.ok){
+        /* Keep the server's own code/message so the UI can show a
+           specific, diagnosable error instead of a generic one. */
+        var parts = ["HTTP " + r.status];
+        if(data && typeof data === "object"){
+          if(data.code) parts.push(String(data.code));
+          if(data.message) parts.push(String(data.message));
+          if(data.details) parts.push(String(data.details));
+          if(data.hint) parts.push(String(data.hint));
+          if(data.error && data.error !== data.message) parts.push(String(data.error));
+        } else if(txt) parts.push(txt.slice(0, 200));
+        var err = new Error(parts.join(" · "));
+        err.status = r.status;
+        err.code = (data && (data.code || data.error)) || ("HTTP " + r.status);
+        err.detail = parts.join(" · ").slice(0, 300);
+        err.data = data;
+        throw err;
+      }
       return data;
     });
+  }, function(netErr){
+    var err = new Error("network · " + ((netErr && netErr.message) || "fetch failed"));
+    err.code = "network";
+    err.detail = err.message.slice(0, 300);
+    throw err;
   });
 }
 
@@ -1607,6 +1657,36 @@ var VISIT_DYN = {
 };
 Object.keys(VISIT_DYN).forEach(function(l){ Object.assign(DYN[l], VISIT_DYN[l]); });
 
+/* ---- admin: delete booking + diagnosable submit errors ---- */
+var DELETE_DYN = {
+  en:{deleteBtn:"🗑 Delete booking",deleteTitle:"🗑 Delete this booking?",
+    deleteWarn:"⚠️ This will permanently delete {name}'s booking on {date} and ALL its information — phone, email, postcode, message and the private admin note. This cannot be undone.",
+    deleteConfirmBtn:"Yes, delete permanently",deleteCancelBtn:"Keep booking",deletingBtn:"Deleting…",
+    deletedToast:"🗑 Booking deleted",deleteFail:"Could not delete the booking — try again.",
+    errCodeLbl:"Error code: "},
+  lt:{deleteBtn:"🗑 Ištrinti rezervaciją",deleteTitle:"🗑 Ištrinti šią rezervaciją?",
+    deleteWarn:"⚠️ Bus visam laikui ištrinta {name} rezervacija ({date}) ir VISA jos informacija — telefonas, el. paštas, pašto kodas, žinutė ir privati admin pastaba. Atšaukti nebus galima.",
+    deleteConfirmBtn:"Taip, ištrinti visam laikui",deleteCancelBtn:"Palikti rezervaciją",deletingBtn:"Trinama…",
+    deletedToast:"🗑 Rezervacija ištrinta",deleteFail:"Nepavyko ištrinti rezervacijos — bandykite dar kartą.",
+    errCodeLbl:"Klaidos kodas: "},
+  ru:{deleteBtn:"🗑 Удалить бронирование",deleteTitle:"🗑 Удалить это бронирование?",
+    deleteWarn:"⚠️ Бронирование {name} на {date} и ВСЯ его информация — телефон, эл. почта, почтовый индекс, сообщение и личная заметка админа — будут удалены навсегда. Отменить это нельзя.",
+    deleteConfirmBtn:"Да, удалить навсегда",deleteCancelBtn:"Оставить бронирование",deletingBtn:"Удаление…",
+    deletedToast:"🗑 Бронирование удалено",deleteFail:"Не удалось удалить бронирование — попробуйте ещё раз.",
+    errCodeLbl:"Код ошибки: "},
+  lv:{deleteBtn:"🗑 Dzēst rezervāciju",deleteTitle:"🗑 Dzēst šo rezervāciju?",
+    deleteWarn:"⚠️ Tiks neatgriezeniski dzēsta {name} rezervācija ({date}) un VISA tās informācija — tālrunis, e-pasts, pasta indekss, ziņa un privātā administratora piezīme. To nevarēs atsaukt.",
+    deleteConfirmBtn:"Jā, dzēst neatgriezeniski",deleteCancelBtn:"Saglabāt rezervāciju",deletingBtn:"Dzēš…",
+    deletedToast:"🗑 Rezervācija dzēsta",deleteFail:"Neizdevās dzēst rezervāciju — mēģiniet vēlreiz.",
+    errCodeLbl:"Kļūdas kods: "},
+  pl:{deleteBtn:"🗑 Usuń rezerwację",deleteTitle:"🗑 Usunąć tę rezerwację?",
+    deleteWarn:"⚠️ Rezerwacja {name} na {date} oraz WSZYSTKIE jej dane — telefon, e-mail, kod pocztowy, wiadomość i prywatna notatka admina — zostaną trwale usunięte. Nie da się tego cofnąć.",
+    deleteConfirmBtn:"Tak, usuń na stałe",deleteCancelBtn:"Zachowaj rezerwację",deletingBtn:"Usuwanie…",
+    deletedToast:"🗑 Rezerwacja usunięta",deleteFail:"Nie udało się usunąć rezerwacji — spróbuj ponownie.",
+    errCodeLbl:"Kod błędu: "}
+};
+Object.keys(DELETE_DYN).forEach(function(l){ Object.assign(DYN[l], DELETE_DYN[l]); });
+
 var lang = "en";
 var enCache = {};
 document.querySelectorAll("[data-i18n]").forEach(function(el){ enCache[el.getAttribute("data-i18n")] = el.innerHTML; });
@@ -1640,6 +1720,7 @@ function setLang(l){
   if(typeof adminGalPhotos !== "undefined" && adminGalPhotos.length) renderAdminGallery();
   if(typeof renderAdminHolidays === "function") renderAdminHolidays();
   if(typeof renderVisitStats === "function") renderVisitStats();
+  if(typeof pendingDelete !== "undefined" && pendingDelete && typeof openDeleteConfirm === "function") openDeleteConfirm(pendingDelete, deleteTrigger);
   if(typeof notifyStatus === "function" && typeof CALLMEBOT_APIKEY !== "undefined" && CALLMEBOT_APIKEY) notifyStatus(t().notifyOnSite, "ok");
 }
 document.querySelectorAll(".lang button[data-lang]").forEach(function(b){
@@ -2015,7 +2096,7 @@ function notifyVera(b){
     var dateTxt = fmtDate(b.date) + " (" + b.date + ")";
     /* 1) Email via FormSubmit */
     try{
-      fetch(NOTIFY_EMAIL_URL, {
+      var emailReq = fetch(NOTIFY_EMAIL_URL, {
         method: "POST",
         headers: { "Content-Type": "application/json", "Accept": "application/json" },
         body: JSON.stringify({
@@ -2033,7 +2114,8 @@ function notifyVera(b){
           "Postcode": b.postcode,
           "Message": b.message || "—"
         })
-      }).catch(function(){});
+      });
+      if(emailReq && emailReq.catch) emailReq.catch(function(){});
     }catch(e){}
     /* 2) WhatsApp via CallMeBot (only once Vera's API key is set) */
     try{
@@ -2060,6 +2142,60 @@ var formMsg = document.getElementById("formMsg");
 function showMsg(kind, html){
   formMsg.className = "msg " + kind;
   formMsg.innerHTML = html;
+}
+/* Map any server error shape ({error:"conflict"}, a PostgREST
+   code/message, a thrown rpc error) to a specific customer message.
+   Unknown errors keep their detail code in small text under the
+   message, so a screenshot of the error is enough to diagnose it. */
+function bookingErrKind(text){
+  var v = String(text || "").toLowerCase();
+  if(v.indexOf("day_full") >= 0 || v.indexOf("day full") >= 0 || v.indexOf("maximum of 3") >= 0 || v.indexOf("max 3") >= 0) return "day_full";
+  if(v.indexOf("blocked") >= 0 || v.indexOf("holiday") >= 0) return "blocked";
+  if(v.indexOf("conflict") >= 0 || v.indexOf("overlap") >= 0 || v.indexOf("2-hour") >= 0 || v.indexOf("2 hour") >= 0) return "conflict";
+  if(v.indexOf("taken") >= 0 || v.indexOf("already booked") >= 0) return "taken";
+  return "";
+}
+function bookingErrText(res, err){
+  var parts = [];
+  if(err){
+    if(err.detail) parts.push(String(err.detail));
+    else if(err.message) parts.push(String(err.message));
+    else if(err.code) parts.push(String(err.code));
+    if(err.data) res = err.data;
+  }
+  if(res && typeof res === "object"){
+    ["error","code","message","detail","details","hint"].forEach(function(k){
+      if(res[k] && parts.indexOf(String(res[k])) < 0) parts.push(String(res[k]));
+    });
+    if(!parts.length){ try{ parts.push(JSON.stringify(res)); }catch(e){} }
+  } else if(res != null && res !== "") parts.push(String(res));
+  return parts.join(" · ").slice(0, 300);
+}
+function showBookingFail(detail){
+  var d = String(detail || "").trim();
+  showMsg("err", t().fail + ' <a href="'+FB_URL+'" target="_blank" rel="noopener">Facebook →</a>' +
+    (d ? '<small class="err-detail">' + esc(t().errCodeLbl || "Error code: ") + esc(d) + "</small>" : ""));
+}
+function showBookingError(kind, detail, bookedDate){
+  if(kind === "blocked"){
+    infoDay = bookedDate; selected = null;
+    showMsg("err", t().holidayMsg);
+    loadBlocked(); loadTaken();
+  } else if(kind === "conflict"){
+    infoDay = bookedDate;
+    showMsg("err", t().conflict);
+    loadTaken();
+  } else if(kind === "day_full"){
+    infoDay = bookedDate;
+    showMsg("err", t().dayFull);
+    loadTaken();
+  } else if(kind === "taken"){
+    infoDay = bookedDate;
+    showMsg("err", t().taken);
+    loadTaken();
+  } else {
+    showBookingFail(detail);
+  }
 }
 document.getElementById("bookForm").addEventListener("submit", function(e){
   e.preventDefault();
@@ -2114,8 +2250,10 @@ document.getElementById("bookForm").addEventListener("submit", function(e){
     p_start_min: booking.start
   }).then(function(res){
     btn.disabled = false; btn.textContent = orig;
-    if(res && res.ok){
-      notifyVera(booking); /* email + WhatsApp to Vera, fire-and-forget */
+    var okRes = res === true || (res && (res.ok === true || res.id || res.booking_id));
+    if(okRes){
+      /* Show success first; notifying Vera happens afterwards in its
+         own tick and can never turn this success into an error. */
       showMsg("ok", t().success + ' <a href="'+FB_URL+'" target="_blank" rel="noopener">Facebook →</a>');
       if(!bookingsByDate[bookedDate]) bookingsByDate[bookedDate] = [];
       bookingsByDate[bookedDate].push(duration === "full-day"
@@ -2126,28 +2264,15 @@ document.getElementById("bookForm").addEventListener("submit", function(e){
       document.getElementById("bookForm").reset();
       renderCal(); updateSelBox(); renderDayInfo(); updateTimeSummary();
       loadTaken();
-    } else if(res && (res.error === "blocked" || res.error === "holiday" || res.error === "blocked_date")){
-      infoDay = bookedDate; selected = null;
-      showMsg("err", t().holidayMsg);
-      loadBlocked(); loadTaken();
-    } else if(res && res.error === "conflict"){
-      infoDay = bookedDate;
-      showMsg("err", t().conflict);
-      loadTaken();
-    } else if(res && res.error === "day_full"){
-      infoDay = bookedDate;
-      showMsg("err", t().dayFull);
-      loadTaken();
-    } else if(res && res.error === "taken"){
-      infoDay = bookedDate;
-      showMsg("err", t().taken);
-      loadTaken();
+      setTimeout(function(){ try{ notifyVera(booking); }catch(e){} }, 0);
     } else {
-      showMsg("err", t().fail + ' <a href="'+FB_URL+'" target="_blank" rel="noopener">Facebook →</a>');
+      var detail = bookingErrText(res, null) || "empty response";
+      showBookingError(bookingErrKind(detail), detail, bookedDate);
     }
-  }).catch(function(){
+  }).catch(function(err){
     btn.disabled = false; btn.textContent = orig;
-    showMsg("err", t().fail + ' <a href="'+FB_URL+'" target="_blank" rel="noopener">Facebook →</a>');
+    var detail = bookingErrText(null, err) || "unknown";
+    showBookingError(bookingErrKind(detail), detail, bookedDate);
   });
 });
 
@@ -2176,6 +2301,84 @@ function showToast(text, isErr){
   if(toastTimer) clearTimeout(toastTimer);
   toastTimer = setTimeout(function(){ el.className = "toast"; }, 2600);
 }
+
+/* ---- admin: permanently delete a booking + all its info ---- */
+var pendingDelete = null; /* booking awaiting confirmation */
+var deleteInFlight = false;
+var deleteTrigger = null;
+function openDeleteConfirm(b, trigger){
+  pendingDelete = b;
+  deleteTrigger = trigger || null;
+  document.getElementById("deleteTitle").textContent = t().deleteTitle;
+  document.getElementById("deleteWarnText").textContent = String(t().deleteWarn || "")
+    .replace("{name}", b.name || "")
+    .replace("{date}", fmtDate(String(b.booking_date || "").slice(0,10)));
+  var cancelBtn = document.getElementById("deleteCancel");
+  var confirmBtn = document.getElementById("deleteConfirm");
+  cancelBtn.textContent = t().deleteCancelBtn;
+  confirmBtn.textContent = t().deleteConfirmBtn;
+  cancelBtn.disabled = false;
+  confirmBtn.disabled = false;
+  document.getElementById("deleteModal").classList.add("open");
+  cancelBtn.focus(); /* safe default: Enter keeps the booking */
+}
+function closeDeleteConfirm(){
+  document.getElementById("deleteModal").classList.remove("open");
+  pendingDelete = null;
+  if(deleteTrigger && document.contains(deleteTrigger)) deleteTrigger.focus();
+  deleteTrigger = null;
+}
+document.getElementById("deleteCancel").addEventListener("click", function(){
+  if(!deleteInFlight) closeDeleteConfirm();
+});
+document.getElementById("deleteModal").addEventListener("click", function(e){
+  if(e.target === this && !deleteInFlight) closeDeleteConfirm();
+});
+document.addEventListener("keydown", function(e){
+  if((e.key === "Escape" || e.keyCode === 27) && pendingDelete && !deleteInFlight) closeDeleteConfirm();
+});
+document.getElementById("deleteConfirm").addEventListener("click", function(){
+  var b = pendingDelete;
+  if(!b || deleteInFlight) return;
+  deleteInFlight = true;
+  var cancelBtn = document.getElementById("deleteCancel");
+  var confirmBtn = document.getElementById("deleteConfirm");
+  cancelBtn.disabled = true;
+  confirmBtn.disabled = true;
+  confirmBtn.textContent = t().deletingBtn;
+  if(deleteTrigger) deleteTrigger.disabled = true;
+  rpc("bubble_admin_delete_booking", { p_code: adminCode, p_id: b.id })
+    .then(function(res){
+      deleteInFlight = false;
+      if(res && (res.ok === false || res.error)){
+        cancelBtn.disabled = false;
+        confirmBtn.disabled = false;
+        confirmBtn.textContent = t().deleteConfirmBtn;
+        if(deleteTrigger) deleteTrigger.disabled = false;
+        showToast(t().deleteFail, true);
+        return;
+      }
+      /* Gone for good: drop it from the list (and any note draft),
+         refresh the calendar, and confirm with a toast. */
+      if(adminBookings) adminBookings = adminBookings.filter(function(x){ return x.id !== b.id; });
+      delete noteDrafts[b.id];
+      document.getElementById("deleteModal").classList.remove("open");
+      pendingDelete = null;
+      deleteTrigger = null;
+      if(adminBookings) renderAdmin(adminBookings);
+      loadTaken();
+      showToast(t().deletedToast, false);
+    })
+    .catch(function(err){
+      deleteInFlight = false;
+      cancelBtn.disabled = false;
+      confirmBtn.disabled = false;
+      confirmBtn.textContent = t().deleteConfirmBtn;
+      if(deleteTrigger) deleteTrigger.disabled = false;
+      var detail = (err && (err.detail || err.message)) || "";
+      showToast(t().deleteFail + (detail ? " (" + detail + ")" : ""), true);
+    });
+});
 
 /* ---- client confirmation message (email / WhatsApp / SMS) ---- */
 function bookingTimeText(b){
@@ -2484,6 +2687,13 @@ function renderAdmin(bookings){
       if(cfg[3]){ a.target = cfg[3]; a.rel = "noopener"; }
       actions.appendChild(a);
     });
+    /* permanent delete (booking + all its info), with confirmation */
+    var delBtn = document.createElement("button");
+    delBtn.type = "button";
+    delBtn.className = "b-delete";
+    delBtn.textContent = t().deleteBtn;
+    delBtn.addEventListener("click", function(){ openDeleteConfirm(b, delBtn); });
+    actions.appendChild(delBtn);
     div.appendChild(actions);
 
     /* private admin-only note */
