@@ -157,9 +157,10 @@ select:disabled{opacity:.5;background:#f0edf7;cursor:not-allowed}
 .confirm-note{margin:14px 0 0;background:#fff7e0;border:2px solid #ffe1a8;color:#7a5200;border-radius:16px;padding:13px 16px;font-weight:700;font-size:.94rem}
 .legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:16px;font-size:.88rem;font-weight:700;color:var(--muted)}
 .legend i{display:inline-block;width:14px;height:14px;border-radius:5px;vertical-align:-2px;margin-right:6px}
+.cal-overlap-note{margin:14px 0 0;background:#fff7e0;border:2px solid #ffe1a8;color:#7a5200;border-radius:16px;padding:12px 15px;font-weight:800;font-size:.93rem}
 .cal-note{margin-top:12px;font-size:.9rem;color:var(--amber);font-weight:700;display:none}
 label{display:block;font-weight:800;margin:16px 0 7px;font-size:.96rem}
-input[type=text],input[type=tel],input[type=search],select,textarea{width:100%;padding:13px 15px;border:2px solid var(--line);border-radius:16px;background:#fbfaff;color:var(--ink)}
+input[type=text],input[type=tel],input[type=email],input[type=search],select,textarea{width:100%;padding:13px 15px;border:2px solid var(--line);border-radius:16px;background:#fbfaff;color:var(--ink)}
 input:focus,select:focus,textarea:focus{outline:none;border-color:var(--purple)}
 textarea{min-height:92px;resize:vertical}
 .sel-date{background:#f1eaff;border-radius:16px;padding:14px 16px;font-weight:800;color:var(--purple);display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
@@ -267,7 +268,8 @@ footer .admin-link{background:none;border:0;color:var(--muted);cursor:pointer;te
 .filter-chips button:not(.on) .cnt{background:#f1eaff;color:var(--purple)}
 .bk p{margin:5px 0;color:var(--muted)}
 .bk-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.bk-actions button{border:0;border-radius:999px;padding:10px 18px;font-weight:900;cursor:pointer;min-height:42px}
+.bk-actions button,.bk-actions a{border:0;border-radius:999px;padding:10px 18px;font-weight:900;cursor:pointer;min-height:42px;display:inline-flex;align-items:center;text-decoration:none;font-size:.95rem}
+.b-wa{background:#25d366;color:#fff}.b-sms{background:#e3f2fd;color:#1565c0}.b-email{background:#f1eaff;color:var(--purple)}
 .b-confirm{background:var(--ok);color:#fff}.b-cancel{background:#ffe3e3;color:#b91c1c}.b-pend{background:#fff3d6;color:#92600a}
 .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
 .row .btn{flex:1;justify-content:center}
@@ -289,6 +291,8 @@ footer .admin-link{background:none;border:0;color:var(--muted);cursor:pointer;te
 .toast{position:fixed;left:50%;bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));transform:translate(-50%,16px);background:var(--ink);color:#fff;font-weight:800;padding:13px 22px;border-radius:999px;box-shadow:0 14px 34px rgba(35,18,70,.4);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:200;max-width:92vw;text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 .toast.err{background:#b91c1c}
+.toast.show.actions{pointer-events:auto}
+.toast a{display:inline-block;background:#fff;color:var(--ink);text-decoration:none;border-radius:999px;padding:6px 14px;margin:6px 3px 2px;font-weight:900}
 @media (prefers-reduced-motion:reduce){.toast{transition:none}}
 .share-ic{width:20px;height:20px;flex:none}
 .footer-share{display:inline-flex;align-items:center;gap:9px;border:0;cursor:pointer;font-weight:900;padding:14px 28px;border-radius:999px;background:linear-gradient(90deg,var(--purple),var(--pink));color:#fff;box-shadow:0 12px 26px rgba(150,60,200,.35);margin:8px 0 4px}
@@ -423,6 +427,7 @@ footer .admin-link{background:none;border:0;color:var(--muted);cursor:pointer;te
           <span><i style="background:#ffe3e3"></i><span data-i18n="lgTaken">Fully booked</span></span>
           <span><i style="background:linear-gradient(135deg,var(--purple),var(--pink))"></i><span data-i18n="lgSel">Your pick</span></span>
         </div>
+        <p class="cal-overlap-note" data-i18n="overlapNote">* Maximum 3 bookings per day. If several bookings overlap on the same day, you must contact us to confirm.</p>
         <div class="day-info" id="dayInfo" hidden></div>
         <p class="cal-note" id="calNote" data-i18n="calFail">Could not load live availability just now — you can still send a request, or message us to check your date.</p>
       </div>
@@ -491,6 +496,8 @@ footer .admin-link{background:none;border:0;color:var(--muted);cursor:pointer;te
           <input id="fName" type="text" autocomplete="name" required maxlength="80" data-i18n-ph="namePh" placeholder="e.g. Sarah">
           <label for="fPhone" data-i18n="fPhone">Phone number</label>
           <input id="fPhone" type="tel" autocomplete="tel" required maxlength="30" placeholder="07…">
+          <label for="fEmail" data-i18n="fEmail">Email address (for your confirmation)</label>
+          <input id="fEmail" type="email" autocomplete="email" required maxlength="120" placeholder="name@example.com">
           <label for="fPostcode" data-i18n="fPostcode">Event postcode</label>
           <input id="fPostcode" type="text" autocomplete="postal-code" required maxlength="12" autocapitalize="characters" spellcheck="false" data-i18n-ph="postcodePh" placeholder="e.g. PE1 2AB">
           <label for="fMsg" data-i18n="fMsg">Tell us about your party (optional)</label>
@@ -1268,6 +1275,59 @@ var SLOT_DYN = {
 Object.keys(SLOT_DYN).forEach(function(l){ Object.assign(DYN[l], SLOT_DYN[l]); });
 
 
+/* ---- max 3 bookings/day + email confirmation strings ---- */
+var MAX3_STATIC = {
+  en:{overlapNote:"* Maximum 3 bookings per day. If several bookings overlap on the same day, you must contact us to confirm.",
+    fEmail:"Email address (for your confirmation)"},
+  lt:{overlapNote:"* Per dieną — daugiausia 3 rezervacijos. Jeigu tą pačią dieną dubliuojasi kelios rezervacijos, dėl patvirtinimo būtina susisiekti su mumis.",
+    fEmail:"El. pašto adresas (patvirtinimui)"},
+  ru:{overlapNote:"* Максимум 3 бронирования в день. Если несколько бронирований совпадают в один день, для подтверждения необходимо связаться с нами.",
+    fEmail:"Адрес эл. почты (для подтверждения)"},
+  lv:{overlapNote:"* Maksimums 3 rezervācijas dienā. Ja vairākas rezervācijas pārklājas vienā dienā, apstiprināšanai ir jāsazinās ar mums.",
+    fEmail:"E-pasta adrese (apstiprinājumam)"},
+  pl:{overlapNote:"* Maksymalnie 3 rezerwacje dziennie. Jeśli kilka rezerwacji pokrywa się tego samego dnia, w celu potwierdzenia należy się z nami skontaktować.",
+    fEmail:"Adres e-mail (do potwierdzenia)"}
+};
+Object.keys(MAX3_STATIC).forEach(function(l){ if(!I18N[l]) I18N[l]={}; Object.assign(I18N[l], MAX3_STATIC[l]); });
+var MAX3_DYN = {
+  en:{dayFull:"😢 Sorry — that day already has the maximum of 3 bookings. Please pick another date, or message us and we will try to help.",
+    dayFullShort:"🔴 Fully booked — maximum 3 bookings that day.",
+    confirmToast:"✓ Booking confirmed — send the confirmation to the client:",
+    waBtn:"💬 WhatsApp", smsBtn:"✉️ SMS", emailBtn:"📧 Email",
+    searchPh:"🔍 Search by phone, email, postcode or name…",
+    confirmSubject:"🎉 Your Bubble Mania booking is confirmed — {date}",
+    confirmBody:"Hello {name},\n\nGreat news — your Bubble Mania booking is confirmed! 🎉\n\n📅 Date: {date}\n🕐 Time: {time}\n🎈 Service: {service}\n⏰ Duration: {duration}\n\nIf anything changes, please contact us:\n📞 +44 7853 679897\n📧 bubblemaniafoam@gmail.com\n\nBig Smiles. Big Fun. Big Memories.\nBubble Mania"},
+  lt:{dayFull:"😢 Atsiprašome — tą dieną jau yra didžiausias leidžiamas rezervacijų skaičius (3). Pasirinkite kitą datą arba parašykite mums, pasistengsime padėti.",
+    dayFullShort:"🔴 Visiškai užimta — tą dieną jau 3 rezervacijos (daugiausia).",
+    confirmToast:"✓ Rezervacija patvirtinta — išsiųskite patvirtinimą klientui:",
+    waBtn:"💬 WhatsApp", smsBtn:"✉️ SMS", emailBtn:"📧 El. paštas",
+    searchPh:"🔍 Paieška pagal tel. nr., el. paštą, pašto kodą ar vardą…",
+    confirmSubject:"🎉 Jūsų Bubble Mania rezervacija patvirtinta — {date}",
+    confirmBody:"Sveiki, {name},\n\nPuiki žinia — jūsų Bubble Mania rezervacija patvirtinta! 🎉\n\n📅 Data: {date}\n🕐 Laikas: {time}\n🎈 Paslauga: {service}\n⏰ Trukmė: {duration}\n\nJei kas nors pasikeistų, susisiekite su mumis:\n📞 +44 7853 679897\n📧 bubblemaniafoam@gmail.com\n\nDidelės šypsenos. Didelis džiaugsmas. Dideli prisiminimai.\nBubble Mania"},
+  ru:{dayFull:"😢 Извините — на этот день уже достигнут максимум: 3 бронирования. Выберите другую дату или напишите нам, и мы постараемся помочь.",
+    dayFullShort:"🔴 Полностью занято — максимум 3 бронирования в этот день.",
+    confirmToast:"✓ Бронирование подтверждено — отправьте подтверждение клиенту:",
+    waBtn:"💬 WhatsApp", smsBtn:"✉️ SMS", emailBtn:"📧 Эл. почта",
+    searchPh:"🔍 Поиск по телефону, эл. почте, индексу или имени…",
+    confirmSubject:"🎉 Ваше бронирование Bubble Mania подтверждено — {date}",
+    confirmBody:"Здравствуйте, {name}!\n\nОтличные новости — ваше бронирование Bubble Mania подтверждено! 🎉\n\n📅 Дата: {date}\n🕐 Время: {time}\n🎈 Услуга: {service}\n⏰ Длительность: {duration}\n\nЕсли что-то изменится, свяжитесь с нами:\n📞 +44 7853 679897\n📧 bubblemaniafoam@gmail.com\n\nБольшие улыбки. Большое веселье. Большие воспоминания.\nBubble Mania"},
+  lv:{dayFull:"😢 Atvainojiet — tajā dienā jau ir maksimālais rezervāciju skaits (3). Izvēlieties citu datumu vai uzrakstiet mums, un mēs mēģināsim palīdzēt.",
+    dayFullShort:"🔴 Pilnībā aizņemts — maksimums 3 rezervācijas tajā dienā.",
+    confirmToast:"✓ Rezervācija apstiprināta — nosūtiet apstiprinājumu klientam:",
+    waBtn:"💬 WhatsApp", smsBtn:"✉️ SMS", emailBtn:"📧 E-pasts",
+    searchPh:"🔍 Meklēt pēc tālruņa, e-pasta, pasta indeksa vai vārda…",
+    confirmSubject:"🎉 Jūsu Bubble Mania rezervācija ir apstiprināta — {date}",
+    confirmBody:"Sveiki, {name}!\n\nLieliskas ziņas — jūsu Bubble Mania rezervācija ir apstiprināta! 🎉\n\n📅 Datums: {date}\n🕐 Laiks: {time}\n🎈 Pakalpojums: {service}\n⏰ Ilgums: {duration}\n\nJa kas mainās, sazinieties ar mums:\n📞 +44 7853 679897\n📧 bubblemaniafoam@gmail.com\n\nLieli smaidi. Liela jautrība. Lielas atmiņas.\nBubble Mania"},
+  pl:{dayFull:"😢 Przepraszamy — tego dnia jest już maksymalna liczba rezerwacji (3). Wybierz inną datę albo napisz do nas, a postaramy się pomóc.",
+    dayFullShort:"🔴 Całkowicie zajęte — maksymalnie 3 rezerwacje tego dnia.",
+    confirmToast:"✓ Rezerwacja potwierdzona — wyślij potwierdzenie do klienta:",
+    waBtn:"💬 WhatsApp", smsBtn:"✉️ SMS", emailBtn:"📧 E-mail",
+    searchPh:"🔍 Szukaj po telefonie, e-mailu, kodzie pocztowym lub imieniu…",
+    confirmSubject:"🎉 Twoja rezerwacja Bubble Mania została potwierdzona — {date}",
+    confirmBody:"Cześć {name}!\n\nŚwietna wiadomość — Twoja rezerwacja Bubble Mania została potwierdzona! 🎉\n\n📅 Data: {date}\n🕐 Godzina: {time}\n🎈 Usługa: {service}\n⏰ Czas trwania: {duration}\n\nJeśli coś się zmieni, skontaktuj się z nami:\n📞 +44 7853 679897\n📧 bubblemaniafoam@gmail.com\n\nWielkie uśmiechy. Wielka zabawa. Wielkie wspomnienia.\nBubble Mania"}
+};
+Object.keys(MAX3_DYN).forEach(function(l){ Object.assign(DYN[l], MAX3_DYN[l]); });
+
 var lang = "en";
 var enCache = {};
 document.querySelectorAll("[data-i18n]").forEach(function(el){ enCache[el.getAttribute("data-i18n")] = el.innerHTML; });
@@ -1378,6 +1438,7 @@ function slotConflicts(ds, start, end){
 }
 /* Is there any start time that day fitting a booking of durMin (default 1h)? */
 function hasFeasibleSlot(ds, durMin){
+  if(dayBookings(ds).length >= 3) return false; /* max 3 bookings per day */
   durMin = durMin || 60;
   for(var s = DAY_START_MIN; s <= DAY_LAST_START_MIN; s += 30){
     if(!slotConflicts(ds, s, s + durMin)) return true;
@@ -1388,6 +1449,7 @@ function hasFeasibleSlot(ds, durMin){
    Last stretch is open-ended: {from:X, to:null} = "from X". */
 function freeGaps(ds){
   var rows = dayBookings(ds);
+  if(rows.length >= 3) return []; /* max 3 bookings per day */
   if(rows.some(function(b){ return b.fullDay; })) return [];
   var gaps = [], cursor = DAY_START_MIN;
   rows.forEach(function(b){
@@ -1401,6 +1463,7 @@ function freeGaps(ds){
 function dayState(ds){
   var rows = dayBookings(ds);
   if(!rows.length) return "free";
+  if(rows.length >= 3) return "taken"; /* max 3 bookings per day */
   return hasFeasibleSlot(ds) ? "partly" : "taken";
 }
 
@@ -1487,7 +1550,9 @@ function renderDayInfo(){
     });
     html += "</div>";
     var gaps = freeGaps(infoDay);
-    if(gaps.length){
+    if(rows.length >= 3){
+      html += '<p class="full-line">' + esc(t().dayFullShort) + "</p>";
+    } else if(gaps.length){
       var parts = gaps.map(function(g){
         if(g.to === null) return t().fromLbl + fmtMin(g.from);
         if(g.from <= DAY_START_MIN) return t().untilLbl + fmtMin(g.to);
@@ -1513,6 +1578,7 @@ function chosenSlot(){
 }
 function slotBadForSelected(slot){
   if(!selected || !slot.duration) return false;
+  if(dayBookings(selected).length >= 3) return true; /* max 3 bookings per day */
   if(slot.duration === "full-day") return dayBookings(selected).length > 0;
   if(slot.start === null || slot.end === null) return false;
   return slotConflicts(selected, slot.start, slot.end);
@@ -1532,7 +1598,7 @@ function updateTimeSummary(){
     text = t().summaryRange.replace("{from}", fmtMin(slot.start)).replace("{to}", fmtMin(slot.end)).replace("{dur}", durLbl);
   }
   var bad = slotBadForSelected(slot);
-  if(bad) text = (text ? text + " " : "") + t().conflictShort;
+  if(bad) text = (text ? text + " " : "") + ((selected && dayBookings(selected).length >= 3) ? t().dayFullShort : t().conflictShort);
   box.textContent = text;
   box.className = "time-summary" + (text ? " show" : "") + (bad ? " bad" : "");
 }
@@ -1578,6 +1644,12 @@ document.getElementById("bookForm").addEventListener("submit", function(e){
   var duration = slot.duration;
   if(!duration){ showMsg("err", t().pickDuration); document.getElementById("fDuration").focus(); return; }
   if(duration !== "full-day" && slot.start === null){ showMsg("err", t().pickStart); document.getElementById("fStart").focus(); return; }
+  if(dayBookings(selected).length >= 3){
+    infoDay = selected;
+    renderCal(); renderDayInfo(); updateTimeSummary();
+    showMsg("err", t().dayFull);
+    return;
+  }
   if(slotBadForSelected(slot)){
     infoDay = selected;
     renderCal(); renderDayInfo(); updateTimeSummary();
@@ -1593,6 +1665,7 @@ document.getElementById("bookForm").addEventListener("submit", function(e){
     p_service: document.getElementById("fService").value,
     p_name: document.getElementById("fName").value.trim(),
     p_phone: document.getElementById("fPhone").value.trim(),
+    p_email: document.getElementById("fEmail").value.trim(),
     p_message: document.getElementById("fMsg").value.trim(),
     p_postcode: document.getElementById("fPostcode").value.trim().toUpperCase(),
     p_duration: duration,
@@ -1613,6 +1686,10 @@ document.getElementById("bookForm").addEventListener("submit", function(e){
     } else if(res && res.error === "conflict"){
       infoDay = bookedDate;
       showMsg("err", t().conflict);
+      loadTaken();
+    } else if(res && res.error === "day_full"){
+      infoDay = bookedDate;
+      showMsg("err", t().dayFull);
       loadTaken();
     } else if(res && res.error === "taken"){
       infoDay = bookedDate;
@@ -1650,6 +1727,68 @@ function showToast(text, isErr){
   el.className = "toast show" + (isErr ? " err" : "");
   if(toastTimer) clearTimeout(toastTimer);
   toastTimer = setTimeout(function(){ el.className = "toast"; }, 2600);
+}
+
+/* ---- client confirmation message (email / WhatsApp / SMS) ---- */
+function bookingTimeText(b){
+  var st = numOrNull(b.start_min), en = numOrNull(b.end_min);
+  if(b.duration === "full-day") return t().fullDayLbl;
+  if(st !== null){
+    if(en === null){ var dm = durMinutes(b.duration); en = st + (dm || 60); }
+    return fmtMin(st) + "–" + fmtMin(en);
+  }
+  return "";
+}
+function confirmationParts(b){
+  var dateTxt = fmtDate(String(b.booking_date).slice(0,10));
+  var dur = b.duration ? ((t().durations && t().durations[b.duration]) || b.duration) : "—";
+  var svc = (t().services[b.service] || b.service || "");
+  function fill(tpl){
+    return String(tpl || "")
+      .replace("{name}", b.name || "")
+      .replace("{date}", dateTxt)
+      .replace("{time}", bookingTimeText(b) || "—")
+      .replace("{service}", svc)
+      .replace("{duration}", dur);
+  }
+  return { subject: fill(t().confirmSubject), body: fill(t().confirmBody) };
+}
+function phoneDigits(phone){
+  var d = String(phone || "").replace(/\D/g, "");
+  if(d.indexOf("00") === 0) d = d.slice(2);
+  else if(d.indexOf("0") === 0) d = "44" + d.slice(1); /* UK number */
+  return d;
+}
+function confirmationWaUrl(b){
+  return "https://wa.me/" + phoneDigits(b.phone) + "?text=" + encodeURIComponent(confirmationParts(b).body);
+}
+function confirmationSmsUrl(b){
+  return "sms:+" + phoneDigits(b.phone) + "?&body=" + encodeURIComponent(confirmationParts(b).body);
+}
+function confirmationMailto(b){
+  var c = confirmationParts(b);
+  return "mailto:" + encodeURIComponent(b.email || "") +
+    "?subject=" + encodeURIComponent(c.subject) +
+    "&body=" + encodeURIComponent(c.body);
+}
+function openConfirmationEmail(b){
+  if(!b.email) return;
+  var a = document.createElement("a");
+  a.href = confirmationMailto(b);
+  document.body.appendChild(a);
+  a.click();
+  if(a.parentNode) a.parentNode.removeChild(a);
+}
+function showConfirmToast(b){
+  var el = document.getElementById("toast");
+  var html = esc(t().confirmToast) + "<br>" +
+    '<a href="' + esc(confirmationWaUrl(b)) + '" target="_blank" rel="noopener">' + esc(t().waBtn) + "</a>" +
+    '<a href="' + esc(confirmationSmsUrl(b)) + '">' + esc(t().smsBtn) + "</a>";
+  if(b.email) html += '<a href="' + esc(confirmationMailto(b)) + '">' + esc(t().emailBtn) + "</a>";
+  el.innerHTML = html;
+  el.className = "toast show actions";
+  if(toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ el.className = "toast"; }, 20000);
 }
 
 function fmtCreated(b){
@@ -1691,6 +1830,7 @@ function matchesSearch(b){
   if(!q) return true;
   var nq = normQ(q);
   if(String(b.name||"").toLowerCase().indexOf(q) >= 0) return true;
+  if(String(b.email||"").toLowerCase().indexOf(q) >= 0) return true;
   if(nq && normQ(b.phone).indexOf(nq) >= 0) return true;
   if(nq && normQ(b.postcode).indexOf(nq) >= 0) return true;
   return false;
@@ -1767,6 +1907,7 @@ function renderAdmin(bookings){
       '<p>' + esc(svc) + '</p>' +
       (timeLine ? '<p><strong>' + esc(timeLine) + '</strong></p>' : '') +
       '<p><strong>' + esc(b.name) + '</strong> · <a href="tel:' + esc(String(b.phone||"").replace(/\s/g,"")) + '">' + esc(b.phone) + '</a></p>' +
+      (b.email ? '<p>📧 <a href="mailto:' + esc(b.email) + '">' + esc(b.email) + '</a></p>' : '') +
       (b.postcode ? '<p><strong>' + esc(t().postcodeLbl + b.postcode) + '</strong></p>' : '') +
       (b.message ? '<p>' + esc(b.message) + '</p>' : '') +
       (created ? '<p class="created">' + esc(t().createdOn + created) + '</p>' : '');
@@ -1787,16 +1928,33 @@ function renderAdmin(bookings){
       btn.addEventListener("click", function(){
         btn.disabled = true;
         var wasCompleted = b.status === "completed";
+        var prevStatus = b.status;
         rpc("bubble_admin_set_status", { p_code: adminCode, p_id: b.id, p_status: cfg[0] })
           .then(function(res){
             if(res && res.ok === false){ btn.disabled = false; showToast(t().connFail, true); return; }
             if(cfg[0] === "completed") showToast(t().completedToast, false);
             else if(wasCompleted && cfg[0] === "confirmed") showToast(t().restoredToast, false);
+            else if(cfg[0] === "confirmed" && prevStatus !== "confirmed"){
+              showConfirmToast(b);
+              if(b.email) setTimeout(function(){ openConfirmationEmail(b); }, 400);
+            }
             loadAdmin(); loadTaken();
           })
           .catch(function(){ btn.disabled = false; showToast(t().connFail, true); });
       });
       actions.appendChild(btn);
+    });
+    /* prefilled confirmation links for the client */
+    var linkCfgs = [
+      [t().waBtn, confirmationWaUrl(b), "b-wa", "_blank"],
+      [t().smsBtn, confirmationSmsUrl(b), "b-sms", ""]
+    ];
+    if(b.email) linkCfgs.push([t().emailBtn, confirmationMailto(b), "b-email", ""]);
+    linkCfgs.forEach(function(cfg){
+      var a = document.createElement("a");
+      a.className = cfg[2]; a.textContent = cfg[0]; a.href = cfg[1];
+      if(cfg[3]){ a.target = cfg[3]; a.rel = "noopener"; }
+      actions.appendChild(a);
     });
     div.appendChild(actions);
 
