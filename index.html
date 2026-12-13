@@ -137,6 +137,10 @@ nav{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.88);backdrop-f
 .day.partly{background:linear-gradient(135deg,#fff3d6 0 52%,#c9f2dc 52% 100%);color:#7a5200}
 .day.taken{background:#ffe3e3;color:#b91c1c;text-decoration:line-through}
 .day.pending{background:#fff3d6;color:#92600a}
+.day.holiday{background:repeating-linear-gradient(135deg,#e9e4ff 0 10px,#ddd6f5 10px 20px);color:#5b21b6}
+.day.holiday .hol-ico{position:absolute;top:2px;right:3px;font-size:.68rem;line-height:1}
+.day.holiday.sel{background:repeating-linear-gradient(135deg,#e9e4ff 0 10px,#ddd6f5 10px 20px);color:#5b21b6;box-shadow:none}
+.day-info .holiday-line{color:#5b21b6}
 .day.info{border-color:var(--purple);box-shadow:inset 0 0 0 2px var(--purple)}
 .day .dot{position:absolute;bottom:5px;width:6px;height:6px;border-radius:50%}
 .day.taken .dot{background:var(--red)} .day.partly .dot{background:var(--amber)} .day.pending .dot{background:var(--amber)}
@@ -160,7 +164,7 @@ select:disabled{opacity:.5;background:#f0edf7;cursor:not-allowed}
 .cal-overlap-note{margin:14px 0 0;background:#fff7e0;border:2px solid #ffe1a8;color:#7a5200;border-radius:16px;padding:12px 15px;font-weight:800;font-size:.93rem}
 .cal-note{margin-top:12px;font-size:.9rem;color:var(--amber);font-weight:700;display:none}
 label{display:block;font-weight:800;margin:16px 0 7px;font-size:.96rem}
-input[type=text],input[type=tel],input[type=email],input[type=search],select,textarea{width:100%;padding:13px 15px;border:2px solid var(--line);border-radius:16px;background:#fbfaff;color:var(--ink)}
+input[type=text],input[type=tel],input[type=email],input[type=search],input[type=date],select,textarea{width:100%;padding:13px 15px;border:2px solid var(--line);border-radius:16px;background:#fbfaff;color:var(--ink)}
 input:focus,select:focus,textarea:focus{outline:none;border-color:var(--purple)}
 textarea{min-height:92px;resize:vertical}
 .sel-date{background:#f1eaff;border-radius:16px;padding:14px 16px;font-weight:800;color:var(--purple);display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
@@ -207,6 +211,46 @@ textarea{min-height:92px;resize:vertical}
 .admin-gal-del{position:absolute;top:6px;right:6px;border:0;cursor:pointer;background:rgba(185,28,28,.92);color:#fff;font-weight:900;border-radius:999px;padding:7px 13px;min-height:36px;font-size:.85rem}
 .admin-gal-del:disabled{opacity:.55;cursor:wait}
 .admin-gal-empty{color:var(--muted);font-weight:700;margin-top:14px}
+
+/* admin website visits */
+.admin-visits{margin-top:22px;border:2px solid var(--line);border-radius:20px;padding:18px;background:#fbfaff}
+.admin-visits h4{margin:0 0 4px;font-size:1.15rem;font-weight:900}
+.admin-visits .hint{color:var(--muted);margin:0 0 14px;font-size:.94rem}
+.visits-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px}
+.visit-card{border-radius:18px;padding:14px 10px;text-align:center;background:#f6f2ff}
+.visit-card .visit-period{display:block;font-size:.8rem;font-weight:900;color:var(--muted);text-transform:uppercase;letter-spacing:.02em}
+.visit-card b{display:block;font-size:1.9rem;line-height:1.15;font-weight:900;font-variant-numeric:tabular-nums}
+.visit-card .visit-lbl{display:block;font-size:.82rem;font-weight:800;color:var(--muted)}
+.visit-card .visit-unique{display:block;margin-top:7px;font-size:.85rem;font-weight:900}
+.visit-card.v-today{background:#ffe9f3}.visit-card.v-today b{color:var(--pink-d)}.visit-card.v-today .visit-unique{color:var(--pink-d)}
+.visit-card.v-week{background:#e3f2fd}.visit-card.v-week b{color:#1565c0}.visit-card.v-week .visit-unique{color:#1565c0}
+.visit-card.v-month{background:#e4f8ee}.visit-card.v-month b{color:#065f46}.visit-card.v-month .visit-unique{color:#065f46}
+.visit-card.v-year{background:#f1eaff}.visit-card.v-year b{color:var(--purple)}.visit-card.v-year .visit-unique{color:var(--purple)}
+.visits-status{margin:12px 0 0;font-weight:800;display:none}
+.visits-status.show{display:block}
+.visits-status.err{color:#b91c1c}
+
+/* admin holidays */
+.admin-hol{margin-top:26px;border-top:2px solid var(--line);padding-top:20px}
+.admin-hol h4{margin:0 0 4px;font-size:1.15rem;font-weight:900}
+.admin-hol .hint{color:var(--muted);margin:0 0 6px;font-size:.94rem}
+.hol-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.hol-row>div{min-width:0}
+@media(max-width:560px){.hol-row{grid-template-columns:1fr}}
+.hol-add{border:0;border-radius:999px;padding:13px 26px;font-weight:900;cursor:pointer;min-height:48px;margin-top:16px;background:linear-gradient(90deg,var(--purple),var(--pink));color:#fff;box-shadow:0 10px 22px rgba(150,60,200,.3)}
+.hol-add:active{transform:scale(.97)}
+.hol-add:disabled{opacity:.55;cursor:wait}
+.hol-status{margin:12px 0 0;font-weight:800;display:none}
+.hol-status.show{display:block}
+.hol-status.ok{color:#065f46}
+.hol-status.err{color:#b91c1c}
+.hol-list{margin-top:16px;display:grid;gap:10px}
+.hol-item{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:#f1eaff;border:2px solid #ddd6f5;border-radius:16px;padding:12px 14px}
+.hol-item b{color:#5b21b6}
+.hol-item .hol-reason{display:block;color:var(--muted);font-weight:700;font-size:.92rem;margin-top:2px}
+.hol-remove{border:0;cursor:pointer;background:#ffe3e3;color:#b91c1c;font-weight:900;border-radius:999px;padding:9px 18px;min-height:42px}
+.hol-remove:disabled{opacity:.55;cursor:wait}
+.hol-empty{color:var(--muted);font-weight:700;margin-top:14px}
 
 /* admin booking notifications */
 .admin-notify{margin-top:26px;border-top:2px solid var(--line);padding-top:20px}
@@ -443,6 +487,7 @@ footer .admin-link{background:none;border:0;color:var(--muted);cursor:pointer;te
           <span><i style="background:#e4f8ee"></i><span data-i18n="lgFree">Free</span></span>
           <span><i style="background:linear-gradient(135deg,#fff3d6 0 52%,#c9f2dc 52% 100%)"></i><span data-i18n="lgPartly">Partly free — time left</span></span>
           <span><i style="background:#ffe3e3"></i><span data-i18n="lgTaken">Fully booked</span></span>
+          <span><i style="background:repeating-linear-gradient(135deg,#e9e4ff 0 5px,#c9bdf0 5px 10px)"></i><span data-i18n="lgHoliday">🏖️ Holiday — no bookings</span></span>
           <span><i style="background:linear-gradient(135deg,var(--purple),var(--pink))"></i><span data-i18n="lgSel">Your pick</span></span>
         </div>
         <p class="cal-overlap-note" data-i18n="overlapNote">* Maximum 3 bookings per day. If several bookings overlap on the same day, you must contact us to confirm.</p>
@@ -606,6 +651,12 @@ footer .admin-link{background:none;border:0;color:var(--muted);cursor:pointer;te
     </div>
     <div id="adminList" style="display:none">
       <div class="admin-stats" id="adminStats"></div>
+      <div class="admin-visits" id="adminVisits">
+        <h4 data-i18n="visitsTitle">📊 Website visits</h4>
+        <p class="hint" data-i18n="visitsHint">How many people visited the website. Counting starts from when this was added.</p>
+        <div class="visits-grid" id="visitsGrid"></div>
+        <p class="visits-status" id="visitsStatus" role="status"></p>
+      </div>
       <input class="admin-search" id="adminSearch" type="search" autocomplete="off" spellcheck="false" placeholder="🔍 Search by phone, postcode or name…">
       <div class="admin-tabs" role="tablist">
         <button id="tabUpcoming" type="button" class="on" role="tab" aria-selected="true"></button>
@@ -613,6 +664,26 @@ footer .admin-link{background:none;border:0;color:var(--muted);cursor:pointer;te
       </div>
       <div class="filter-chips" id="historyChips" style="display:none"></div>
       <div id="adminItems"></div>
+      <div class="admin-hol" id="adminHolidays">
+        <h4 data-i18n="holTitle">🏖️ Holidays — no bookings</h4>
+        <p class="hint" data-i18n="holHint">Mark your holidays / days off. Customers cannot book these dates — they show in the calendar as 🏖️ Holiday.</p>
+        <div class="hol-row">
+          <div>
+            <label for="holFrom" data-i18n="holFrom">From</label>
+            <input id="holFrom" type="date">
+          </div>
+          <div>
+            <label for="holTo" data-i18n="holTo">To</label>
+            <input id="holTo" type="date">
+          </div>
+        </div>
+        <label for="holReason" data-i18n="holReason">Reason (optional)</label>
+        <input id="holReason" type="text" maxlength="120" autocomplete="off" data-i18n-ph="holReasonPh" placeholder="e.g. Holiday, Christmas, day off…">
+        <button class="hol-add" id="holAdd" type="button" data-i18n="holAdd">🏖️ Add holiday</button>
+        <p class="hol-status" id="holStatus" role="status"></p>
+        <div class="hol-list" id="holList"></div>
+        <p class="hol-empty" id="holEmpty" style="display:none" data-i18n="holEmpty">No holidays marked yet.</p>
+      </div>
       <div class="admin-notify" id="adminNotify">
         <h4 data-i18n="notifyTitle">🔔 Booking notifications</h4>
         <p data-i18n="notifyEmail">📧 <b>Email:</b> every new booking request is emailed automatically to <b>bubblemaniafoam@gmail.com</b>. First time only: FormSubmit sends an activation email to that inbox — open it and click “Activate Form” once, then notifications arrive by themselves.</p>
@@ -1420,6 +1491,122 @@ var MAX3_DYN = {
 };
 Object.keys(MAX3_DYN).forEach(function(l){ Object.assign(DYN[l], MAX3_DYN[l]); });
 
+/* ---- holidays (blocked dates) strings ---- */
+var HOL_STATIC = {
+  en:{lgHoliday:"🏖️ Holiday — no bookings",
+    holTitle:"🏖️ Holidays — no bookings",
+    holHint:"Mark your holidays / days off. Customers cannot book these dates — they show in the calendar as 🏖️ Holiday.",
+    holFrom:"From",holTo:"To",holReason:"Reason (optional)",holReasonPh:"e.g. Holiday, Christmas, day off…",
+    holAdd:"🏖️ Add holiday",holEmpty:"No holidays marked yet."},
+  lt:{lgHoliday:"🏖️ Atostogos — rezervacijų nepriimame",
+    holTitle:"🏖️ Atostogos — rezervacijų nepriimame",
+    holHint:"Pažymėkite savo atostogas / laisvas dienas. Klientai šių datų rezervuoti negalės — kalendoriuje jos rodomos kaip 🏖️ Atostogos.",
+    holFrom:"Nuo",holTo:"Iki",holReason:"Priežastis (nebūtina)",holReasonPh:"pvz. Atostogos, Kalėdos, laisvadienis…",
+    holAdd:"🏖️ Pridėti atostogas",holEmpty:"Atostogų dar nepažymėta."},
+  ru:{lgHoliday:"🏖️ Отпуск — бронирований нет",
+    holTitle:"🏖️ Отпуск — бронирований нет",
+    holHint:"Отметьте свой отпуск / выходные дни. Клиенты не смогут забронировать эти даты — в календаре они показываются как 🏖️ Отпуск.",
+    holFrom:"С",holTo:"По",holReason:"Причина (необязательно)",holReasonPh:"например, Отпуск, Рождество, выходной…",
+    holAdd:"🏖️ Добавить отпуск",holEmpty:"Отпуск пока не отмечен."},
+  lv:{lgHoliday:"🏖️ Atvaļinājums — rezervācijas nepieņem",
+    holTitle:"🏖️ Atvaļinājums — rezervācijas nepieņem",
+    holHint:"Atzīmējiet savu atvaļinājumu / brīvdienas. Klienti šos datumus nevarēs rezervēt — kalendārā tie tiek rādīti kā 🏖️ Atvaļinājums.",
+    holFrom:"No",holTo:"Līdz",holReason:"Iemesls (nav obligāti)",holReasonPh:"piemēram, Atvaļinājums, Ziemassvētki, brīvdiena…",
+    holAdd:"🏖️ Pievienot atvaļinājumu",holEmpty:"Atvaļinājums vēl nav atzīmēts."},
+  pl:{lgHoliday:"🏖️ Urlop — brak rezerwacji",
+    holTitle:"🏖️ Urlop — brak rezerwacji",
+    holHint:"Zaznacz swój urlop / dni wolne. Klienci nie będą mogli rezerwować tych dat — w kalendarzu pokazują się jako 🏖️ Urlop.",
+    holFrom:"Od",holTo:"Do",holReason:"Powód (opcjonalnie)",holReasonPh:"np. Urlop, Boże Narodzenie, dzień wolny…",
+    holAdd:"🏖️ Dodaj urlop",holEmpty:"Nie zaznaczono jeszcze urlopu."}
+};
+Object.keys(HOL_STATIC).forEach(function(l){ if(!I18N[l]) I18N[l]={}; Object.assign(I18N[l], HOL_STATIC[l]); });
+var HOL_DYN = {
+  en:{holidayDay:"🏖️ Holiday — we are not taking bookings on this day. Please pick another date.",
+    holidayMsg:"🏖️ Sorry — we are on holiday on that date and are not taking bookings. Please pick another date.",
+    holRemove:"Remove",holAdding:"Adding…",holRemoving:"Removing…",
+    holAdded:"✓ Holiday added — those dates are now blocked in the calendar.",
+    holRemoved:"✓ Holiday removed — those dates are open again.",
+    holAddFail:"Could not add the holiday — check the dates and try again.",
+    holRemoveFail:"Could not remove the holiday — try again.",
+    holLoadFail:"Could not load the holiday list — tap Refresh to try again.",
+    holNeedDates:"Please choose the holiday dates first.",
+    holBadRange:"The end date is before the start date — please check the dates."},
+  lt:{holidayDay:"🏖️ Atostogos — šią dieną rezervacijų nepriimame. Pasirinkite kitą datą.",
+    holidayMsg:"🏖️ Atsiprašome — tą datą atostogaujame ir rezervacijų nepriimame. Pasirinkite kitą datą.",
+    holRemove:"Pašalinti",holAdding:"Pridedama…",holRemoving:"Šalinama…",
+    holAdded:"✓ Atostogos pridėtos — šios datos kalendoriuje dabar užblokuotos.",
+    holRemoved:"✓ Atostogos pašalintos — šios datos vėl laisvos.",
+    holAddFail:"Nepavyko pridėti atostogų — patikrinkite datas ir bandykite dar kartą.",
+    holRemoveFail:"Nepavyko pašalinti atostogų — bandykite dar kartą.",
+    holLoadFail:"Nepavyko įkelti atostogų sąrašo — paspauskite „Atnaujinti“ ir bandykite dar kartą.",
+    holNeedDates:"Pirmiausia pasirinkite atostogų datas.",
+    holBadRange:"Pabaigos data yra anksčiau nei pradžios data — patikrinkite datas."},
+  ru:{holidayDay:"🏖️ Отпуск — в этот день мы не принимаем бронирования. Выберите другую дату.",
+    holidayMsg:"🏖️ Извините — в эту дату мы в отпуске и не принимаем бронирования. Выберите другую дату.",
+    holRemove:"Удалить",holAdding:"Добавление…",holRemoving:"Удаление…",
+    holAdded:"✓ Отпуск добавлен — эти даты теперь заблокированы в календаре.",
+    holRemoved:"✓ Отпуск удалён — эти даты снова свободны.",
+    holAddFail:"Не удалось добавить отпуск — проверьте даты и попробуйте ещё раз.",
+    holRemoveFail:"Не удалось удалить отпуск — попробуйте ещё раз.",
+    holLoadFail:"Не удалось загрузить список отпусков — нажмите «Обновить» и попробуйте ещё раз.",
+    holNeedDates:"Сначала выберите даты отпуска.",
+    holBadRange:"Дата окончания раньше даты начала — проверьте даты."},
+  lv:{holidayDay:"🏖️ Atvaļinājums — šajā dienā rezervācijas nepieņemam. Izvēlieties citu datumu.",
+    holidayMsg:"🏖️ Atvainojiet — šajā datumā esam atvaļinājumā un rezervācijas nepieņemam. Izvēlieties citu datumu.",
+    holRemove:"Noņemt",holAdding:"Pievieno…",holRemoving:"Noņem…",
+    holAdded:"✓ Atvaļinājums pievienots — šie datumi kalendārā tagad ir bloķēti.",
+    holRemoved:"✓ Atvaļinājums noņemts — šie datumi atkal ir brīvi.",
+    holAddFail:"Neizdevās pievienot atvaļinājumu — pārbaudiet datumus un mēģiniet vēlreiz.",
+    holRemoveFail:"Neizdevās noņemt atvaļinājumu — mēģiniet vēlreiz.",
+    holLoadFail:"Neizdevās ielādēt atvaļinājumu sarakstu — pieskarieties „Atsvaidzināt” un mēģiniet vēlreiz.",
+    holNeedDates:"Vispirms izvēlieties atvaļinājuma datumus.",
+    holBadRange:"Beigu datums ir pirms sākuma datuma — pārbaudiet datumus."},
+  pl:{holidayDay:"🏖️ Urlop — tego dnia nie przyjmujemy rezerwacji. Wybierz inną datę.",
+    holidayMsg:"🏖️ Przepraszamy — tego dnia jesteśmy na urlopie i nie przyjmujemy rezerwacji. Wybierz inną datę.",
+    holRemove:"Usuń",holAdding:"Dodawanie…",holRemoving:"Usuwanie…",
+    holAdded:"✓ Urlop dodany — te daty są teraz zablokowane w kalendarzu.",
+    holRemoved:"✓ Urlop usunięty — te daty są znów wolne.",
+    holAddFail:"Nie udało się dodać urlopu — sprawdź daty i spróbuj ponownie.",
+    holRemoveFail:"Nie udało się usunąć urlopu — spróbuj ponownie.",
+    holLoadFail:"Nie udało się wczytać listy urlopów — dotknij „Odśwież” i spróbuj ponownie.",
+    holNeedDates:"Najpierw wybierz daty urlopu.",
+    holBadRange:"Data końcowa jest przed datą początkową — sprawdź daty."}
+};
+Object.keys(HOL_DYN).forEach(function(l){ Object.assign(DYN[l], HOL_DYN[l]); });
+
+/* ---- website visit statistics strings ---- */
+var VISIT_STATIC = {
+  en:{visitsTitle:"📊 Website visits",
+    visitsHint:"How many people visited the website. Counting starts from when this was added."},
+  lt:{visitsTitle:"📊 Svetainės lankomumas",
+    visitsHint:"Kiek žmonių apsilankė svetainėje. Skaičiuojama nuo šios funkcijos pridėjimo."},
+  ru:{visitsTitle:"📊 Посещаемость сайта",
+    visitsHint:"Сколько людей посетило сайт. Подсчёт ведётся с момента добавления этой функции."},
+  lv:{visitsTitle:"📊 Vietnes apmeklējumi",
+    visitsHint:"Cik cilvēku apmeklēja vietni. Skaitīšana sākas no šīs funkcijas pievienošanas."},
+  pl:{visitsTitle:"📊 Odwiedziny strony",
+    visitsHint:"Ile osób odwiedziło stronę. Liczenie zaczyna się od dodania tej funkcji."}
+};
+Object.keys(VISIT_STATIC).forEach(function(l){ if(!I18N[l]) I18N[l]={}; Object.assign(I18N[l], VISIT_STATIC[l]); });
+var VISIT_DYN = {
+  en:{visitToday:"Today",visitWeek:"This week",visitMonth:"This month",visitYear:"This year",
+    visitsLbl:"visits",visitorsLbl:"unique visitors",visitsLoading:"Loading visit statistics…",
+    visitsFail:"Could not load visit statistics — tap Refresh to try again."},
+  lt:{visitToday:"Šiandien",visitWeek:"Ši savaitė",visitMonth:"Šis mėnuo",visitYear:"Šie metai",
+    visitsLbl:"apsilankymai",visitorsLbl:"unikalūs lankytojai",visitsLoading:"Kraunama lankomumo statistika…",
+    visitsFail:"Nepavyko įkelti lankomumo statistikos — paspauskite „Atnaujinti“ ir bandykite dar kartą."},
+  ru:{visitToday:"Сегодня",visitWeek:"Эта неделя",visitMonth:"Этот месяц",visitYear:"Этот год",
+    visitsLbl:"посещений",visitorsLbl:"уникальных посетителей",visitsLoading:"Загрузка статистики посещений…",
+    visitsFail:"Не удалось загрузить статистику посещений — нажмите «Обновить» и попробуйте ещё раз."},
+  lv:{visitToday:"Šodien",visitWeek:"Šī nedēļa",visitMonth:"Šis mēnesis",visitYear:"Šis gads",
+    visitsLbl:"apmeklējumi",visitorsLbl:"unikāli apmeklētāji",visitsLoading:"Ielādē apmeklējumu statistiku…",
+    visitsFail:"Neizdevās ielādēt apmeklējumu statistiku — pieskarieties „Atsvaidzināt” un mēģiniet vēlreiz."},
+  pl:{visitToday:"Dzisiaj",visitWeek:"Ten tydzień",visitMonth:"Ten miesiąc",visitYear:"Ten rok",
+    visitsLbl:"odwiedzin",visitorsLbl:"unikalnych gości",visitsLoading:"Wczytywanie statystyk odwiedzin…",
+    visitsFail:"Nie udało się wczytać statystyk odwiedzin — dotknij „Odśwież” i spróbuj ponownie."}
+};
+Object.keys(VISIT_DYN).forEach(function(l){ Object.assign(DYN[l], VISIT_DYN[l]); });
+
 var lang = "en";
 var enCache = {};
 document.querySelectorAll("[data-i18n]").forEach(function(el){ enCache[el.getAttribute("data-i18n")] = el.innerHTML; });
@@ -1451,6 +1638,8 @@ function setLang(l){
   renderCal(); updateSelBox(); renderDayInfo(); updateTimeSummary(); updateShareLinks(); updateLightboxLabels();
   if(typeof adminBookings !== "undefined" && adminBookings) renderAdmin(adminBookings);
   if(typeof adminGalPhotos !== "undefined" && adminGalPhotos.length) renderAdminGallery();
+  if(typeof renderAdminHolidays === "function") renderAdminHolidays();
+  if(typeof renderVisitStats === "function") renderVisitStats();
   if(typeof notifyStatus === "function" && typeof CALLMEBOT_APIKEY !== "undefined" && CALLMEBOT_APIKEY) notifyStatus(t().notifyOnSite, "ok");
 }
 document.querySelectorAll(".lang button[data-lang]").forEach(function(b){
@@ -1477,6 +1666,10 @@ makeBubbles("bubbles", 26); makeBubbles("bubbles2", 16);
 var today = new Date(); today.setHours(0,0,0,0);
 var viewY = today.getFullYear(), viewM = today.getMonth();
 var bookingsByDate = {}; /* dateStr -> [{start,end,fullDay,status}] minutes from midnight */
+var blockedByDate = {}; /* dateStr -> {reason} — holidays / days off, no bookings */
+var blockedList = []; /* [{date,reason}] sorted, from bubble_blocked_list */
+var blockedLoadFailed = false;
+var blockedLoaded = false; /* true only after a successful bubble_blocked_list */
 var selected = null; /* dateStr chosen for the booking form */
 var infoDay = null; /* dateStr whose booked/free times are shown under the calendar */
 var DAY_START_MIN = 480; /* earliest start 08:00 */
@@ -1522,6 +1715,7 @@ function dayBookings(ds){
     return (a.start||0) - (b.start||0);
   });
 }
+function isBlocked(ds){ return !!blockedByDate[ds]; }
 /* Would [start,end) break the 2h-gap rule against that day's bookings? */
 function slotConflicts(ds, start, end){
   return dayBookings(ds).some(function(b){
@@ -1531,6 +1725,7 @@ function slotConflicts(ds, start, end){
 }
 /* Is there any start time that day fitting a booking of durMin (default 1h)? */
 function hasFeasibleSlot(ds, durMin){
+  if(isBlocked(ds)) return false; /* holiday — no bookings */
   if(dayBookings(ds).length >= 3) return false; /* max 3 bookings per day */
   durMin = durMin || 60;
   for(var s = DAY_START_MIN; s <= DAY_LAST_START_MIN; s += 30){
@@ -1541,6 +1736,7 @@ function hasFeasibleSlot(ds, durMin){
 /* Free stretches that day, already shrunk by the 2h gap on each side.
    Last stretch is open-ended: {from:X, to:null} = "from X". */
 function freeGaps(ds){
+  if(isBlocked(ds)) return []; /* holiday — no bookings */
   var rows = dayBookings(ds);
   if(rows.length >= 3) return []; /* max 3 bookings per day */
   if(rows.some(function(b){ return b.fullDay; })) return [];
@@ -1554,6 +1750,7 @@ function freeGaps(ds){
   return gaps;
 }
 function dayState(ds){
+  if(isBlocked(ds)) return "holiday";
   var rows = dayBookings(ds);
   if(!rows.length) return "free";
   if(rows.length >= 3) return "taken"; /* max 3 bookings per day */
@@ -1584,15 +1781,17 @@ function renderCal(){
       } else {
         var state = dayState(ds);
         btn.classList.add(state);
-        if(state !== "free") btn.innerHTML = d + '<span class="dot"></span>';
-        if(ds === selected) btn.classList.add("sel");
+        if(state === "holiday") btn.innerHTML = d + '<span class="hol-ico" aria-hidden="true">🏖️</span>';
+        else if(state !== "free") btn.innerHTML = d + '<span class="dot"></span>';
+        if(ds === selected && state !== "holiday") btn.classList.add("sel");
         else if(ds === infoDay) btn.classList.add("info");
-        var stateLbl = state === "partly" ? (I18N[lang] && I18N[lang].lgPartly) || ""
+        var stateLbl = state === "holiday" ? (I18N[lang] && I18N[lang].lgHoliday) || "Holiday — no bookings"
+          : state === "partly" ? (I18N[lang] && I18N[lang].lgPartly) || ""
           : state === "taken" ? (I18N[lang] && I18N[lang].lgTaken) || "" : "";
         btn.setAttribute("aria-label", fmtDate(ds) + (stateLbl ? " — " + stateLbl : ""));
         btn.addEventListener("click", function(){
           infoDay = ds;
-          if(state !== "taken"){
+          if(state !== "taken" && state !== "holiday"){
             selected = ds;
             document.getElementById("fService").focus({preventScroll:true});
           }
@@ -1631,7 +1830,9 @@ function renderDayInfo(){
   if(!infoDay){ box.hidden = true; box.innerHTML = ""; return; }
   var rows = dayBookings(infoDay);
   var html = "<h4>" + esc(fmtDate(infoDay)) + "</h4>";
-  if(!rows.length){
+  if(isBlocked(infoDay)){
+    html += '<p class="holiday-line">' + esc(t().holidayDay) + "</p>";
+  } else if(!rows.length){
     html += '<p class="free-line">' + esc(t().noBooked) + "</p>";
   } else {
     html += "<p>" + esc(t().bookedLbl) + "</p><div>";
@@ -1671,6 +1872,7 @@ function chosenSlot(){
 }
 function slotBadForSelected(slot){
   if(!selected || !slot.duration) return false;
+  if(isBlocked(selected)) return true; /* holiday — no bookings */
   if(dayBookings(selected).length >= 3) return true; /* max 3 bookings per day */
   if(slot.duration === "full-day") return dayBookings(selected).length > 0;
   if(slot.start === null || slot.end === null) return false;
@@ -1691,7 +1893,8 @@ function updateTimeSummary(){
     text = t().summaryRange.replace("{from}", fmtMin(slot.start)).replace("{to}", fmtMin(slot.end)).replace("{dur}", durLbl);
   }
   var bad = slotBadForSelected(slot);
-  if(bad) text = (text ? text + " " : "") + ((selected && dayBookings(selected).length >= 3) ? t().dayFullShort : t().conflictShort);
+  if(bad) text = (text ? text + " " : "") + ((selected && isBlocked(selected)) ? t().holidayMsg
+    : (selected && dayBookings(selected).length >= 3) ? t().dayFullShort : t().conflictShort);
   box.textContent = text;
   box.className = "time-summary" + (text ? " show" : "") + (bad ? " bad" : "");
 }
@@ -1709,11 +1912,77 @@ function loadTaken(){
       bookingsByDate[ds].push(normSlot(r));
     });
     document.getElementById("calNote").style.display = "none";
-    if(selected && dayState(selected) === "taken") selected = null;
+    if(selected && (dayState(selected) === "taken" || dayState(selected) === "holiday")) selected = null;
     renderCal(); updateSelBox(); renderDayInfo(); updateTimeSummary();
   }).catch(function(){
     document.getElementById("calNote").style.display = "block";
     renderCal();
+  });
+}
+
+
+/* ---------- holidays (blocked dates) ---------- */
+/* bubble_blocked_list may return rows as {blocked_date,reason},
+   {date,reason}, ranges {from,to,reason}, plain date strings, or wrap
+   them in {ok,blocked:[...]} — accept all of those shapes. */
+function blockedRows(res){
+  if(Array.isArray(res)) return res;
+  if(res && typeof res === "object"){
+    var keys = ["blocked","dates","holidays","items","ranges","list","rows"];
+    for(var i=0;i<keys.length;i++) if(Array.isArray(res[keys[i]])) return res[keys[i]];
+  }
+  return [];
+}
+function validDateStr(v){
+  var ds = String(v == null ? "" : v).slice(0,10);
+  return /^\d{4}-\d{2}-\d{2}$/.test(ds) ? ds : null;
+}
+function expandBlocked(res){
+  var byDate = {};
+  blockedRows(res).forEach(function(r){
+    var from = null, to = null, reason = "";
+    if(typeof r === "string"){ from = to = validDateStr(r); }
+    else if(r && typeof r === "object"){
+      from = validDateStr(r.blocked_date || r.date || r.day || r.from || r.from_date || r.start_date || r.start || r.blocked_from);
+      to = validDateStr(r.to || r.to_date || r.end_date || r.end || r.blocked_to) || from;
+      reason = String(r.reason || r.note || r.label || "");
+    }
+    if(!from || !to) return;
+    if(to < from){ var tmp = from; from = to; to = tmp; }
+    var fp = from.split("-"), tp = to.split("-");
+    var cur = Date.UTC(+fp[0], +fp[1]-1, +fp[2]);
+    var last = Date.UTC(+tp[0], +tp[1]-1, +tp[2]);
+    var guard = 0;
+    while(cur <= last && guard < 1100){
+      var d = new Date(cur);
+      var ds = d.getUTCFullYear() + "-" + pad(d.getUTCMonth()+1) + "-" + pad(d.getUTCDate());
+      if(!byDate[ds] || (!byDate[ds].reason && reason)) byDate[ds] = { reason: reason };
+      cur += 86400000; guard++;
+    }
+  });
+  return byDate;
+}
+function loadBlocked(){
+  return rpc("bubble_blocked_list", {}).then(function(res){
+    if(res && res.ok === false) throw new Error("blocked list failed");
+    blockedByDate = expandBlocked(res);
+    blockedList = Object.keys(blockedByDate).sort().map(function(ds){
+      return { date: ds, reason: blockedByDate[ds].reason || "" };
+    });
+    blockedLoadFailed = false;
+    blockedLoaded = true;
+    if(selected && isBlocked(selected)) selected = null;
+    renderCal(); updateSelBox(); renderDayInfo(); updateTimeSummary();
+    if(typeof renderAdminHolidays === "function") renderAdminHolidays();
+    return true;
+  }).catch(function(){
+    /* Holiday list unavailable (e.g. RPC not deployed yet): keep the
+       calendar working with bookings only, never break the page. */
+    blockedLoadFailed = true;
+    blockedLoaded = false;
+    renderCal();
+    if(typeof renderAdminHolidays === "function") renderAdminHolidays();
+    return false;
   });
 }
 
@@ -1795,6 +2064,12 @@ function showMsg(kind, html){
 document.getElementById("bookForm").addEventListener("submit", function(e){
   e.preventDefault();
   if(!selected){ showMsg("err", t().pickDate); document.getElementById("book").scrollIntoView({behavior:"smooth"}); return; }
+  if(isBlocked(selected)){
+    infoDay = selected; selected = null;
+    renderCal(); updateSelBox(); renderDayInfo(); updateTimeSummary();
+    showMsg("err", t().holidayMsg);
+    return;
+  }
   var slot = chosenSlot();
   var duration = slot.duration;
   if(!duration){ showMsg("err", t().pickDuration); document.getElementById("fDuration").focus(); return; }
@@ -1851,6 +2126,10 @@ document.getElementById("bookForm").addEventListener("submit", function(e){
       document.getElementById("bookForm").reset();
       renderCal(); updateSelBox(); renderDayInfo(); updateTimeSummary();
       loadTaken();
+    } else if(res && (res.error === "blocked" || res.error === "holiday" || res.error === "blocked_date")){
+      infoDay = bookedDate; selected = null;
+      showMsg("err", t().holidayMsg);
+      loadBlocked(); loadTaken();
     } else if(res && res.error === "conflict"){
       infoDay = bookedDate;
       showMsg("err", t().conflict);
@@ -2274,6 +2553,8 @@ function loadAdmin(){
       document.getElementById("adminLogin").style.display = "none";
       document.getElementById("adminList").style.display = "block";
       renderAdmin(res.bookings || []);
+      loadVisitStats();
+      loadBlocked();
       loadAdminGallery();
       return true;
     }
@@ -2290,7 +2571,203 @@ document.getElementById("adminGo").addEventListener("click", function(){
     m.className = "msg err"; m.textContent = t().connFail;
   });
 });
-document.getElementById("adminRefresh").addEventListener("click", function(){ loadAdmin(); loadTaken(); });
+document.getElementById("adminRefresh").addEventListener("click", function(){ loadAdmin(); loadTaken(); loadBlocked(); });
+/* loadAdmin() also refreshes the website visit statistics */
+
+
+/* ---- website visit tracking + admin statistics ---- */
+/* One anonymous visitor id per browser (localStorage), one counted
+   visit per browser session (sessionStorage flag). Fire-and-forget:
+   a failed count never affects the page for the visitor. */
+var visitTrackStarted = false;
+function trackVisit(){
+  if(visitTrackStarted) return;
+  visitTrackStarted = true;
+  try{
+    if(sessionStorage.getItem("bubbleVisitTracked")) return;
+    var visitor = localStorage.getItem("bubbleVisitorId");
+    if(!visitor){
+      visitor = (window.crypto && crypto.randomUUID) ? crypto.randomUUID()
+        : "v-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 12);
+      localStorage.setItem("bubbleVisitorId", visitor);
+    }
+    rpc("bubble_track_visit", { p_visitor: visitor }).then(function(){
+      try{ sessionStorage.setItem("bubbleVisitTracked", "1"); }catch(e){}
+    }).catch(function(){ /* counting is best-effort only */ });
+  }catch(e){ /* storage unavailable (private mode etc.) — skip counting */ }
+}
+var visitStatsData = null; /* {today,week,month,year} each {visits,visitors} */
+var visitsStatusKey = null;
+function setVisitsStatus(key){
+  visitsStatusKey = key;
+  var el = document.getElementById("visitsStatus");
+  if(!el) return;
+  if(!key){ el.textContent = ""; el.className = "visits-status"; return; }
+  el.textContent = t()[key] || "";
+  el.className = "visits-status show" + (key === "visitsFail" ? " err" : "");
+}
+function renderVisitStats(){
+  var grid = document.getElementById("visitsGrid");
+  if(!grid) return;
+  var periods = [["today","v-today",t().visitToday],["week","v-week",t().visitWeek],
+    ["month","v-month",t().visitMonth],["year","v-year",t().visitYear]];
+  grid.innerHTML = periods.map(function(cfg){
+    var d = visitStatsData && visitStatsData[cfg[0]];
+    var visits = d ? Number(d.visits || 0).toLocaleString(lang) : "–";
+    var visitors = d ? Number(d.visitors || 0).toLocaleString(lang) : "–";
+    return '<div class="visit-card ' + cfg[1] + '"><span class="visit-period">' + esc(cfg[2]) + '</span>' +
+      '<b>' + visits + '</b><span class="visit-lbl">' + esc(t().visitsLbl) + '</span>' +
+      '<span class="visit-unique">👥 ' + visitors + ' ' + esc(t().visitorsLbl) + '</span></div>';
+  }).join("");
+  if(visitsStatusKey) setVisitsStatus(visitsStatusKey);
+}
+function loadVisitStats(){
+  if(!adminCode) return;
+  if(!visitStatsData) setVisitsStatus("visitsLoading");
+  rpc("bubble_admin_stats", { p_code: adminCode }).then(function(res){
+    var data = res && (res.stats || res.data || res);
+    if(!data || data.ok === false || (!data.today && !data.week && !data.month && !data.year)){
+      setVisitsStatus("visitsFail");
+      return;
+    }
+    visitStatsData = data;
+    setVisitsStatus(null);
+    renderVisitStats();
+  }).catch(function(){ setVisitsStatus("visitsFail"); });
+}
+
+/* ---- admin: holidays (blocked dates, no bookings) ---- */
+var holStatusState = null; /* {key, kind} — re-translated on language change */
+function setHolStatus(key, kind){
+  holStatusState = key ? { key: key, kind: kind || "" } : null;
+  renderHolStatus();
+}
+function renderHolStatus(){
+  var el = document.getElementById("holStatus");
+  if(!el) return;
+  var st = holStatusState;
+  if(!st && blockedLoadFailed) st = { key: "holLoadFail", kind: "err" };
+  if(!st){ el.textContent = ""; el.className = "hol-status"; return; }
+  el.textContent = t()[st.key] || "";
+  el.className = "hol-status show" + (st.kind ? " " + st.kind : "");
+}
+function todayStr(){ return dstr(today.getFullYear(), today.getMonth(), today.getDate()); }
+function nextDateStr(ds){
+  var p = ds.split("-");
+  var d = new Date(Date.UTC(+p[0], +p[1]-1, +p[2]) + 86400000);
+  return d.getUTCFullYear() + "-" + pad(d.getUTCMonth()+1) + "-" + pad(d.getUTCDate());
+}
+/* Consecutive blocked dates with the same reason -> one range row.
+   Ranges that have already ended are not listed. */
+function blockedRanges(){
+  var ranges = [], cur = null;
+  blockedList.forEach(function(b){
+    if(cur && b.reason === cur.reason && b.date === nextDateStr(cur.to)){
+      cur.to = b.date;
+    } else {
+      cur = { from: b.date, to: b.date, reason: b.reason };
+      ranges.push(cur);
+    }
+  });
+  var td = todayStr();
+  return ranges.filter(function(r){ return r.to >= td; });
+}
+function renderAdminHolidays(){
+  var listEl = document.getElementById("holList");
+  if(!listEl) return;
+  renderHolStatus();
+  var fromEl = document.getElementById("holFrom"), toEl = document.getElementById("holTo");
+  if(fromEl) fromEl.min = todayStr();
+  if(toEl) toEl.min = todayStr();
+  var ranges = blockedRanges();
+  document.getElementById("holEmpty").style.display =
+    (!ranges.length && blockedLoaded && !blockedLoadFailed) ? "block" : "none";
+  listEl.innerHTML = "";
+  ranges.forEach(function(r){
+    var div = document.createElement("div");
+    div.className = "hol-item";
+    var left = document.createElement("div");
+    var title = document.createElement("b");
+    title.textContent = "🏖️ " + (r.from === r.to ? fmtDate(r.from) : fmtDate(r.from) + " – " + fmtDate(r.to));
+    left.appendChild(title);
+    if(r.reason){
+      var rs = document.createElement("span");
+      rs.className = "hol-reason";
+      rs.textContent = r.reason;
+      left.appendChild(rs);
+    }
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "hol-remove";
+    btn.textContent = t().holRemove;
+    btn.addEventListener("click", function(){
+      btn.disabled = true;
+      btn.textContent = t().holRemoving;
+      rpc("bubble_admin_unblock_dates", { p_code: adminCode, p_from: r.from, p_to: r.to })
+        .then(function(res){
+          if(res && res.ok === false) throw new Error("unblock failed");
+          return loadBlocked();
+        })
+        .then(function(){
+          setHolStatus("holRemoved", "ok");
+          showToast(t().holRemoved, false);
+        })
+        .catch(function(){
+          btn.disabled = false;
+          btn.textContent = t().holRemove;
+          setHolStatus("holRemoveFail", "err");
+          showToast(t().holRemoveFail, true);
+        });
+    });
+    div.appendChild(left);
+    div.appendChild(btn);
+    listEl.appendChild(div);
+  });
+}
+(function initHolidaysAdmin(){
+  var fromEl = document.getElementById("holFrom");
+  var toEl = document.getElementById("holTo");
+  var reasonEl = document.getElementById("holReason");
+  var addBtn = document.getElementById("holAdd");
+  if(!fromEl || !toEl || !addBtn) return;
+  fromEl.min = todayStr();
+  toEl.min = todayStr();
+  fromEl.addEventListener("change", function(){
+    if(fromEl.value && (!toEl.value || toEl.value < fromEl.value)) toEl.value = fromEl.value;
+  });
+  toEl.addEventListener("change", function(){
+    if(toEl.value && !fromEl.value) fromEl.value = toEl.value;
+  });
+  addBtn.addEventListener("click", function(){
+    var from = fromEl.value, to = toEl.value;
+    if(!from && !to){ setHolStatus("holNeedDates", "err"); fromEl.focus(); return; }
+    if(!from){ from = to; fromEl.value = from; }
+    if(!to){ to = from; toEl.value = to; }
+    if(to < from){ setHolStatus("holBadRange", "err"); toEl.focus(); return; }
+    var reason = reasonEl ? reasonEl.value.trim() : "";
+    var orig = addBtn.textContent;
+    addBtn.disabled = true;
+    addBtn.textContent = t().holAdding;
+    rpc("bubble_admin_block_dates", { p_code: adminCode, p_from: from, p_to: to, p_reason: reason })
+      .then(function(res){
+        if(res && res.ok === false) throw new Error("block failed");
+        return loadBlocked();
+      })
+      .then(function(){
+        addBtn.disabled = false;
+        addBtn.textContent = (I18N[lang] && I18N[lang].holAdd) || orig;
+        if(reasonEl) reasonEl.value = "";
+        setHolStatus("holAdded", "ok");
+        showToast(t().holAdded, false);
+      })
+      .catch(function(){
+        addBtn.disabled = false;
+        addBtn.textContent = (I18N[lang] && I18N[lang].holAdd) || orig;
+        setHolStatus("holAddFail", "err");
+        showToast(t().holAddFail, true);
+      });
+  });
+})();
 
 /* ---- admin: CallMeBot API key (this device) + test WhatsApp ---- */
 function notifyStatus(text, kind){
@@ -2592,7 +3069,9 @@ loadPublicGallery();
 var savedLang = "en";
 try{ savedLang = localStorage.getItem("bubbleLang") || "en"; }catch(e){}
 setLang(savedLang);
+trackVisit();
 loadTaken();
+loadBlocked();
 console.log("Bubble Mania v" + APP_VERSION);
 </script>
 </body>
