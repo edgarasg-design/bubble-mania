@@ -133,10 +133,28 @@ nav{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.88);backdrop-f
 .day.past{background:transparent;color:#c9c0dd}
 .day.today{border-color:var(--sky)}
 .day.sel{background:linear-gradient(135deg,var(--purple),var(--pink));color:#fff;box-shadow:0 8px 18px rgba(150,60,200,.4)}
+.day.free{background:#e4f8ee;color:#065f46}
+.day.partly{background:linear-gradient(135deg,#fff3d6 0 52%,#c9f2dc 52% 100%);color:#7a5200}
 .day.taken{background:#ffe3e3;color:#b91c1c;text-decoration:line-through}
 .day.pending{background:#fff3d6;color:#92600a}
+.day.info{border-color:var(--purple);box-shadow:inset 0 0 0 2px var(--purple)}
 .day .dot{position:absolute;bottom:5px;width:6px;height:6px;border-radius:50%}
-.day.taken .dot{background:var(--red)} .day.pending .dot{background:var(--amber)}
+.day.taken .dot{background:var(--red)} .day.partly .dot{background:var(--amber)} .day.pending .dot{background:var(--amber)}
+.day-info{margin-top:16px;background:#fbfaff;border:2px solid var(--line);border-radius:16px;padding:14px 16px}
+.day-info h4{margin:0 0 8px;font-size:1rem;font-weight:900;color:var(--purple)}
+.day-info p{margin:8px 0 0;font-weight:700;color:var(--muted);font-size:.93rem}
+.day-info .free-line{color:#065f46}
+.day-info .full-line{color:#b91c1c}
+.time-chip{display:inline-block;background:#fff3d6;color:#92600a;border-radius:999px;padding:4px 12px;margin:0 6px 6px 0;font-weight:900;font-size:.9rem}
+.time-chip.confirmed{background:#ffe3e3;color:#b91c1c}
+.time-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.time-row>div{min-width:0}
+select:disabled{opacity:.5;background:#f0edf7;cursor:not-allowed}
+.time-summary{display:none;margin-top:14px;border-radius:16px;padding:13px 16px;font-weight:900;background:#e4f8ee;color:#065f46;border:2px solid #a7e8c8}
+.time-summary.show{display:block}
+.time-summary.bad{background:#ffe9e9;color:#8f1d1d;border-color:#ffc4c4}
+.day.sel{background:linear-gradient(135deg,var(--purple),var(--pink));color:#fff;text-decoration:none}
+.confirm-note{margin:14px 0 0;background:#fff7e0;border:2px solid #ffe1a8;color:#7a5200;border-radius:16px;padding:13px 16px;font-weight:700;font-size:.94rem}
 .legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:16px;font-size:.88rem;font-weight:700;color:var(--muted)}
 .legend i{display:inline-block;width:14px;height:14px;border-radius:5px;vertical-align:-2px;margin-right:6px}
 .cal-note{margin-top:12px;font-size:.9rem;color:var(--amber);font-weight:700;display:none}
@@ -400,11 +418,12 @@ footer .admin-link{background:none;border:0;color:var(--muted);cursor:pointer;te
         </div>
         <div class="cal-grid" id="calGrid"></div>
         <div class="legend">
-          <span><i style="background:#f6f2ff;border:2px solid var(--line)"></i><span data-i18n="lgFree">Free</span></span>
-          <span><i style="background:#fff3d6"></i><span data-i18n="lgPend">Requested</span></span>
-          <span><i style="background:#ffe3e3"></i><span data-i18n="lgTaken">Taken</span></span>
+          <span><i style="background:#e4f8ee"></i><span data-i18n="lgFree">Free</span></span>
+          <span><i style="background:linear-gradient(135deg,#fff3d6 0 52%,#c9f2dc 52% 100%)"></i><span data-i18n="lgPartly">Partly free — time left</span></span>
+          <span><i style="background:#ffe3e3"></i><span data-i18n="lgTaken">Fully booked</span></span>
           <span><i style="background:linear-gradient(135deg,var(--purple),var(--pink))"></i><span data-i18n="lgSel">Your pick</span></span>
         </div>
+        <div class="day-info" id="dayInfo" hidden></div>
         <p class="cal-note" id="calNote" data-i18n="calFail">Could not load live availability just now — you can still send a request, or message us to check your date.</p>
       </div>
 
@@ -420,6 +439,54 @@ footer .admin-link{background:none;border:0;color:var(--muted);cursor:pointer;te
             <option value="bouncy-castle" data-i18n="optBouncy">🏰 Bouncy Castle</option>
             <option value="combo" data-i18n="optCombo">✨ Combo (mix &amp; match)</option>
           </select>
+          <div class="time-row">
+            <div>
+              <label for="fStart" data-i18n="fStart">🕐 Start time (from)</label>
+              <select id="fStart" required>
+            <option value="" data-i18n="optStartPick">Please choose…</option>
+            <option value="480">08:00</option>
+            <option value="510">08:30</option>
+            <option value="540">09:00</option>
+            <option value="570">09:30</option>
+            <option value="600">10:00</option>
+            <option value="630">10:30</option>
+            <option value="660">11:00</option>
+            <option value="690">11:30</option>
+            <option value="720">12:00</option>
+            <option value="750">12:30</option>
+            <option value="780">13:00</option>
+            <option value="810">13:30</option>
+            <option value="840">14:00</option>
+            <option value="870">14:30</option>
+            <option value="900">15:00</option>
+            <option value="930">15:30</option>
+            <option value="960">16:00</option>
+            <option value="990">16:30</option>
+            <option value="1020">17:00</option>
+            <option value="1050">17:30</option>
+            <option value="1080">18:00</option>
+            <option value="1110">18:30</option>
+            <option value="1140">19:00</option>
+            <option value="1170">19:30</option>
+            <option value="1200">20:00</option>
+              </select>
+            </div>
+            <div>
+              <label for="fDuration" data-i18n="fDuration">⏰ How long for?</label>
+              <select id="fDuration" required>
+                <option value="" data-i18n="optDurPick">Please choose…</option>
+                <option value="1h" data-i18n="optDur1">1 hour</option>
+                <option value="2h" data-i18n="optDur2">2 hours</option>
+                <option value="3h" data-i18n="optDur3">3 hours</option>
+                <option value="4h" data-i18n="optDur4">4 hours</option>
+                <option value="5h" data-i18n="optDur5">5 hours</option>
+                <option value="6h" data-i18n="optDur6">6 hours</option>
+                <option value="full-day" data-i18n="optDurFull">🌞 Full day</option>
+              </select>
+            </div>
+          </div>
+          <div class="time-summary" id="timeSummary" role="status"></div>
+          <p class="confirm-note" data-i18n="confirmNote">ℹ️ This sends a booking request only. Your booking is confirmed only after we contact you and confirm it with you. Between two bookings on the same day we need at least a 2-hour gap.</p>
           <label for="fName" data-i18n="fName">Your name</label>
           <input id="fName" type="text" autocomplete="name" required maxlength="80" data-i18n-ph="namePh" placeholder="e.g. Sarah">
           <label for="fPhone" data-i18n="fPhone">Phone number</label>
@@ -1063,6 +1130,144 @@ var GAL_ADMIN_DYN = {
 };
 Object.keys(GAL_ADMIN_DYN).forEach(function(l){ Object.assign(DYN[l], GAL_ADMIN_DYN[l]); });
 
+/* ---- booking duration strings ---- */
+var DUR_STATIC = {
+  lt:{fDuration:"⏰ Kiek laiko reikia?",optDurPick:"Pasirinkite…",
+    optDur1:"1 valanda",optDur2:"2 valandos",optDur3:"3 valandos",optDur4:"4 valandos",optDur5:"5 valandos",optDur6:"6 valandos",
+    optDurFull:"🌞 Visa diena"},
+  ru:{fDuration:"⏰ На сколько времени?",optDurPick:"Выберите…",
+    optDur1:"1 час",optDur2:"2 часа",optDur3:"3 часа",optDur4:"4 часа",optDur5:"5 часов",optDur6:"6 часов",
+    optDurFull:"🌞 Весь день"},
+  lv:{fDuration:"⏰ Cik ilgi?",optDurPick:"Izvēlieties…",
+    optDur1:"1 stunda",optDur2:"2 stundas",optDur3:"3 stundas",optDur4:"4 stundas",optDur5:"5 stundas",optDur6:"6 stundas",
+    optDurFull:"🌞 Visa diena"},
+  pl:{fDuration:"⏰ Na jak długo?",optDurPick:"Wybierz…",
+    optDur1:"1 godzina",optDur2:"2 godziny",optDur3:"3 godziny",optDur4:"4 godziny",optDur5:"5 godzin",optDur6:"6 godzin",
+    optDurFull:"🌞 Cały dzień"}
+};
+Object.keys(DUR_STATIC).forEach(function(l){ Object.assign(I18N[l], DUR_STATIC[l]); });
+var DUR_DYN = {
+  en:{durationLbl:"⏰ Duration: ",
+    durations:{"1h":"1 hour","2h":"2 hours","3h":"3 hours","4h":"4 hours","5h":"5 hours","6h":"6 hours","full-day":"Full day"},
+    pickDuration:"⏰ Please choose how long you need it for (1h, 2h … or full day)."},
+  lt:{durationLbl:"⏰ Trukmė: ",
+    durations:{"1h":"1 valanda","2h":"2 valandos","3h":"3 valandos","4h":"4 valandos","5h":"5 valandos","6h":"6 valandos","full-day":"Visa diena"},
+    pickDuration:"⏰ Pasirinkite rezervacijos trukmę (1 val., 2 val. … arba visa diena)."},
+  ru:{durationLbl:"⏰ Длительность: ",
+    durations:{"1h":"1 час","2h":"2 часа","3h":"3 часа","4h":"4 часа","5h":"5 часов","6h":"6 часов","full-day":"Весь день"},
+    pickDuration:"⏰ Выберите длительность бронирования (1 ч, 2 ч … или весь день)."},
+  lv:{durationLbl:"⏰ Ilgums: ",
+    durations:{"1h":"1 stunda","2h":"2 stundas","3h":"3 stundas","4h":"4 stundas","5h":"5 stundas","6h":"6 stundas","full-day":"Visa diena"},
+    pickDuration:"⏰ Izvēlieties rezervācijas ilgumu (1 st., 2 st. … vai visa diena)."},
+  pl:{durationLbl:"⏰ Czas trwania: ",
+    durations:{"1h":"1 godzina","2h":"2 godziny","3h":"3 godziny","4h":"4 godziny","5h":"5 godzin","6h":"6 godzin","full-day":"Cały dzień"},
+    pickDuration:"⏰ Wybierz czas trwania rezerwacji (1 godz., 2 godz. … lub cały dzień)."}
+};
+Object.keys(DUR_DYN).forEach(function(l){ Object.assign(DYN[l], DUR_DYN[l]); });
+/* ---- booking time-slot strings (start time, 2h gap, partly-free days) ---- */
+var SLOT_STATIC = {
+  en:{lgFree:"Free",lgPartly:"Partly free — time left",lgTaken:"Fully booked",
+    calHint:"Tap a date. Partly-free days still have time for another booking — tap to see booked times and free gaps.",
+    bookLead:"Weekends fill up quickly. A day can take more than one booking — pick a date and time, then send your request.",
+    formHint:"No payment now — this is a request, we confirm with you first.",
+    fStart:"🕐 Start time (from)",optStartPick:"Please choose…",
+    confirmNote:"ℹ️ This sends a booking request only. Your booking is confirmed only after we contact you and confirm it with you. Between two bookings on the same day we need at least a 2-hour gap.",
+    fMsgPh:"Birthday age, venue area, questions…",
+    a1:"Pick a date and start time and send the request form. The same day can take two or more bookings, with at least a 2-hour gap between them. Your booking is confirmed only after Vera contacts you and confirms it."},
+  lt:{lgFree:"Laisva",lgPartly:"Dalinai laisva — dar yra laiko",lgTaken:"Visiškai užimta",
+    calHint:"Paspauskite datą. Dalinai laisvomis dienomis dar yra laiko kitai rezervacijai — paspauskite ir pamatysite užimtus laikus bei laisvus tarpus.",
+    bookLead:"Savaitgaliai greitai užsipildo. Tą pačią dieną galima priimti kelias rezervacijas — pasirinkite datą ir laiką, tada siųskite užklausą.",
+    formHint:"Mokėti dabar nereikia — tai tik užklausa, pirmiausia patvirtinsime su jumis.",
+    fStart:"🕐 Pradžios laikas (nuo)",optStartPick:"Pasirinkite…",
+    confirmNote:"ℹ️ Tai tik rezervacijos užklausa. Rezervacija patvirtinama tik tada, kai susisiekiame su jumis ir ją patvirtiname. Tarp dviejų tos pačios dienos rezervacijų būtinas bent 2 val. tarpas.",
+    fMsgPh:"Gimtadienio amžius, vieta, klausimai…",
+    a1:"Pasirinkite datą ir pradžios laiką ir išsiųskite užklausos formą. Tą pačią dieną galima priimti dvi ar daugiau rezervacijų, tarp jų paliekant bent 2 val. tarpą. Rezervacija patvirtinama tik tada, kai Vera susisiekia su jumis ir ją patvirtina."},
+  ru:{lgFree:"Свободно",lgPartly:"Частично свободно — время есть",lgTaken:"Полностью занято",
+    calHint:"Нажмите на дату. В частично свободные дни ещё есть время для другого бронирования — нажмите, чтобы увидеть занятое время и свободные промежутки.",
+    bookLead:"Выходные разбирают быстро. В один день можно принять несколько бронирований — выберите дату и время и отправьте заявку.",
+    formHint:"Платить сейчас не нужно — это заявка, сначала мы всё подтвердим с вами.",
+    fStart:"🕐 Время начала (с)",optStartPick:"Выберите…",
+    confirmNote:"ℹ️ Это только заявка на бронирование. Бронирование считается подтверждённым только после того, как мы свяжемся с вами и подтвердим его. Между двумя бронированиями в один день нужен перерыв не менее 2 часов.",
+    fMsgPh:"Возраст именинника, место, вопросы…",
+    a1:"Выберите дату и время начала и отправьте форму заявки. В один день можно принять два и более бронирований с перерывом не менее 2 часов между ними. Бронирование подтверждено только после того, как Вера свяжется с вами и подтвердит его."},
+  lv:{lgFree:"Brīvs",lgPartly:"Daļēji brīvs — laiks vēl ir",lgTaken:"Pilnībā aizņemts",
+    calHint:"Pieskarieties datumam. Daļēji brīvās dienās vēl ir laiks citai rezervācijai — pieskarieties, lai redzētu aizņemtos laikus un brīvos pārtraukumus.",
+    bookLead:"Nedēļas nogales ātri aizpildās. Vienā dienā var pieņemt vairākas rezervācijas — izvēlieties datumu un laiku un nosūtiet pieprasījumu.",
+    formHint:"Tagad maksāt nevajag — šis ir pieprasījums, vispirms visu apstiprināsim ar jums.",
+    fStart:"🕐 Sākuma laiks (no)",optStartPick:"Izvēlieties…",
+    confirmNote:"ℹ️ Šis ir tikai rezervācijas pieprasījums. Rezervācija ir apstiprināta tikai pēc tam, kad sazināsimies ar jums un to apstiprināsim. Starp divām rezervācijām vienā dienā nepieciešams vismaz 2 stundu pārtraukums.",
+    fMsgPh:"Dzimšanas dienas vecums, vieta, jautājumi…",
+    a1:"Izvēlieties datumu un sākuma laiku un nosūtiet pieprasījuma formu. Vienā dienā var pieņemt divas vai vairāk rezervācijas ar vismaz 2 stundu pārtraukumu starp tām. Rezervācija ir apstiprināta tikai pēc tam, kad Vera sazinās ar jums un to apstiprina."},
+  pl:{lgFree:"Wolny",lgPartly:"Częściowo wolny — jest jeszcze czas",lgTaken:"Całkowicie zajęty",
+    calHint:"Dotknij daty. W częściowo wolne dni jest jeszcze czas na kolejną rezerwację — dotknij, aby zobaczyć zajęte godziny i wolne przerwy.",
+    bookLead:"Weekendy szybko się zapełniają. Tego samego dnia można przyjąć kilka rezerwacji — wybierz datę i godzinę, a potem wyślij zapytanie.",
+    formHint:"Bez płatności teraz — to zapytanie, najpierw wszystko z Tobą potwierdzimy.",
+    fStart:"🕐 Godzina rozpoczęcia (od)",optStartPick:"Wybierz…",
+    confirmNote:"ℹ️ To tylko zapytanie o rezerwację. Rezerwacja jest potwierdzona dopiero po tym, jak skontaktujemy się z Tobą i ją potwierdzimy. Między dwiema rezerwacjami tego samego dnia wymagana jest co najmniej 2-godzinna przerwa.",
+    fMsgPh:"Wiek solenizanta, miejsce, pytania…",
+    a1:"Wybierz datę i godzinę rozpoczęcia i wyślij formularz zapytania. Tego samego dnia można przyjąć dwie lub więcej rezerwacji z co najmniej 2-godzinną przerwą między nimi. Rezerwacja jest potwierdzona dopiero po tym, jak Vera skontaktuje się z Tobą i ją potwierdzi."}
+};
+Object.keys(SLOT_STATIC).forEach(function(l){ if(!I18N[l]) I18N[l]={}; Object.assign(I18N[l], SLOT_STATIC[l]); });
+var SLOT_DYN = {
+  en:{pickStart:"🕐 Please choose a start time (from when to when you need it).",
+    conflict:"😢 That time is too close to another booking that day. We need at least a 2-hour gap between bookings — please choose another start time or date, or message us and we will try to help.",
+    conflictShort:"⚠️ Too close to another booking that day — please leave at least a 2-hour gap.",
+    bookedLbl:"Booked / requested:",freeLbl:"🟢 Free time for another booking: ",
+    noBooked:"No bookings yet — the whole day is free.",
+    fullyBooked:"🔴 Fully booked — no time left for another booking that day.",
+    gapNote:"Between two bookings on the same day we need at least a 2-hour gap.",
+    fullDayLbl:"🌞 Full day",fromLbl:"from ",untilLbl:"until ",
+    summaryRange:"🕐 {from}–{to} · {dur}",summaryFull:"🌞 Full day",
+    adminTimeLbl:"🕐 Time: ",
+    success:"🎉 Thank you! Your booking request is received — it is not confirmed yet. Vera will contact you on your phone number to confirm. You can also message us on Facebook or call 07853 679897."},
+  lt:{pickStart:"🕐 Pasirinkite pradžios laiką (nuo kada iki kada reikia).",
+    conflict:"😢 Šis laikas per arti kitos tos dienos rezervacijos. Tarp rezervacijų būtinas bent 2 val. tarpas — pasirinkite kitą pradžios laiką arba datą, arba parašykite mums, pasistengsime padėti.",
+    conflictShort:"⚠️ Per arti kitos tos dienos rezervacijos — palikite bent 2 val. tarpą.",
+    bookedLbl:"Užimta / laukia patvirtinimo:",freeLbl:"🟢 Laisvas laikas kitai rezervacijai: ",
+    noBooked:"Rezervacijų dar nėra — visa diena laisva.",
+    fullyBooked:"🔴 Visiškai užimta — tą dieną kitai rezervacijai laiko nebeliko.",
+    gapNote:"Tarp dviejų tos pačios dienos rezervacijų būtinas bent 2 val. tarpas.",
+    fullDayLbl:"🌞 Visa diena",fromLbl:"nuo ",untilLbl:"iki ",
+    summaryRange:"🕐 {from}–{to} · {dur}",summaryFull:"🌞 Visa diena",
+    adminTimeLbl:"🕐 Laikas: ",
+    success:"🎉 Ačiū! Jūsų rezervacijos užklausa gauta — ji dar nepatvirtinta. Vera susisieks jūsų telefono numeriu ir patvirtins. Taip pat galite parašyti mums Facebook arba paskambinti 07853 679897."},
+  ru:{pickStart:"🕐 Выберите время начала (с какого по какое время нужно).",
+    conflict:"😢 Это время слишком близко к другому бронированию в тот же день. Между бронированиями нужен перерыв не менее 2 часов — выберите другое время начала или дату, либо напишите нам, и мы постараемся помочь.",
+    conflictShort:"⚠️ Слишком близко к другому бронированию в тот же день — оставьте перерыв не менее 2 часов.",
+    bookedLbl:"Занято / ожидает подтверждения:",freeLbl:"🟢 Свободное время для другого бронирования: ",
+    noBooked:"Бронирований пока нет — весь день свободен.",
+    fullyBooked:"🔴 Полностью занято — в этот день времени для другого бронирования не осталось.",
+    gapNote:"Между двумя бронированиями в один день нужен перерыв не менее 2 часов.",
+    fullDayLbl:"🌞 Весь день",fromLbl:"с ",untilLbl:"до ",
+    summaryRange:"🕐 {from}–{to} · {dur}",summaryFull:"🌞 Весь день",
+    adminTimeLbl:"🕐 Время: ",
+    success:"🎉 Спасибо! Ваша заявка получена — она ещё не подтверждена. Вера свяжется с вами по телефону, чтобы подтвердить бронирование. Также можно написать нам в Facebook или позвонить 07853 679897."},
+  lv:{pickStart:"🕐 Izvēlieties sākuma laiku (no cikiem līdz cikiem nepieciešams).",
+    conflict:"😢 Šis laiks ir pārāk tuvu citai rezervācijai tajā pašā dienā. Starp rezervācijām nepieciešams vismaz 2 stundu pārtraukums — izvēlieties citu sākuma laiku vai datumu, vai uzrakstiet mums, un mēs mēģināsim palīdzēt.",
+    conflictShort:"⚠️ Pārāk tuvu citai rezervācijai tajā pašā dienā — atstājiet vismaz 2 stundu pārtraukumu.",
+    bookedLbl:"Aizņemts / gaida apstiprinājumu:",freeLbl:"🟢 Brīvais laiks citai rezervācijai: ",
+    noBooked:"Rezervāciju vēl nav — visa diena ir brīva.",
+    fullyBooked:"🔴 Pilnībā aizņemts — tajā dienā citai rezervācijai laika vairs nav.",
+    gapNote:"Starp divām rezervācijām vienā dienā nepieciešams vismaz 2 stundu pārtraukums.",
+    fullDayLbl:"🌞 Visa diena",fromLbl:"no ",untilLbl:"līdz ",
+    summaryRange:"🕐 {from}–{to} · {dur}",summaryFull:"🌞 Visa diena",
+    adminTimeLbl:"🕐 Laiks: ",
+    success:"🎉 Paldies! Jūsu rezervācijas pieprasījums ir saņemts — tas vēl nav apstiprināts. Vera sazināsies ar jums pa tālruni, lai to apstiprinātu. Varat arī uzrakstīt mums Facebook vai zvanīt 07853 679897."},
+  pl:{pickStart:"🕐 Wybierz godzinę rozpoczęcia (od której do której potrzebujesz).",
+    conflict:"😢 Ta godzina jest zbyt blisko innej rezerwacji tego dnia. Między rezerwacjami wymagana jest co najmniej 2-godzinna przerwa — wybierz inną godzinę rozpoczęcia lub datę albo napisz do nas, a postaramy się pomóc.",
+    conflictShort:"⚠️ Zbyt blisko innej rezerwacji tego dnia — zostaw co najmniej 2-godzinną przerwę.",
+    bookedLbl:"Zajęte / oczekuje na potwierdzenie:",freeLbl:"🟢 Wolny czas na kolejną rezerwację: ",
+    noBooked:"Brak rezerwacji — cały dzień jest wolny.",
+    fullyBooked:"🔴 Całkowicie zajęte — tego dnia nie ma już czasu na kolejną rezerwację.",
+    gapNote:"Między dwiema rezerwacjami tego samego dnia wymagana jest co najmniej 2-godzinna przerwa.",
+    fullDayLbl:"🌞 Cały dzień",fromLbl:"od ",untilLbl:"do ",
+    summaryRange:"🕐 {from}–{to} · {dur}",summaryFull:"🌞 Cały dzień",
+    adminTimeLbl:"🕐 Godzina: ",
+    success:"🎉 Dziękujemy! Twoje zapytanie zostało przyjęte — nie jest jeszcze potwierdzone. Vera skontaktuje się z Tobą telefonicznie, aby je potwierdzić. Możesz też napisać do nas na Facebooku lub zadzwonić pod 07853 679897."}
+};
+Object.keys(SLOT_DYN).forEach(function(l){ Object.assign(DYN[l], SLOT_DYN[l]); });
+
+
 var lang = "en";
 var enCache = {};
 document.querySelectorAll("[data-i18n]").forEach(function(el){ enCache[el.getAttribute("data-i18n")] = el.innerHTML; });
@@ -1091,7 +1296,7 @@ function setLang(l){
   if(srch) srch.setAttribute("placeholder", t().searchPh);
   document.getElementById("calPrev").setAttribute("aria-label", t().prevMonth);
   document.getElementById("calNext").setAttribute("aria-label", t().nextMonth);
-  renderCal(); updateSelBox(); updateShareLinks(); updateLightboxLabels();
+  renderCal(); updateSelBox(); renderDayInfo(); updateTimeSummary(); updateShareLinks(); updateLightboxLabels();
   if(typeof adminBookings !== "undefined" && adminBookings) renderAdmin(adminBookings);
   if(typeof adminGalPhotos !== "undefined" && adminGalPhotos.length) renderAdminGallery();
 }
@@ -1118,8 +1323,12 @@ makeBubbles("bubbles", 26); makeBubbles("bubbles2", 16);
 /* ---------- calendar ---------- */
 var today = new Date(); today.setHours(0,0,0,0);
 var viewY = today.getFullYear(), viewM = today.getMonth();
-var taken = {}; /* dateStr -> status */
-var selected = null; /* dateStr */
+var bookingsByDate = {}; /* dateStr -> [{start,end,fullDay,status}] minutes from midnight */
+var selected = null; /* dateStr chosen for the booking form */
+var infoDay = null; /* dateStr whose booked/free times are shown under the calendar */
+var DAY_START_MIN = 480; /* earliest start 08:00 */
+var DAY_LAST_START_MIN = 1200; /* latest start 20:00 */
+var GAP_MIN = 120; /* minimum 2h between two bookings on the same day */
 
 function pad(n){ return (n<10?"0":"")+n; }
 function dstr(y,m,d){ return y+"-"+pad(m+1)+"-"+pad(d); }
@@ -1127,6 +1336,72 @@ function fmtDate(ds){
   var p = ds.split("-"); var d = new Date(+p[0], +p[1]-1, +p[2]);
   var months = t().monthsGen || t().months;
   return t().weekdays[d.getDay()] + ", " + (+p[2]) + (t().daySuffix||"") + " " + months[+p[1]-1] + " " + p[0];
+}
+function fmtMin(m){
+  m = ((Math.round(m) % 1440) + 1440) % 1440;
+  return pad(Math.floor(m/60)) + ":" + pad(m%60);
+}
+function durMinutes(duration){
+  if(!duration || duration === "full-day") return null;
+  var n = parseInt(duration, 10);
+  return isNaN(n) ? null : n*60;
+}
+function numOrNull(v){
+  if(v === null || v === undefined || v === "") return null;
+  var n = Number(v);
+  return isNaN(n) ? null : n;
+}
+/* One bubble_taken_dates row -> {start,end,fullDay,status}. Rows without
+   start_min/end_min (older bookings, full-day) block the whole day. */
+function normSlot(r){
+  var start = numOrNull(r.start_min), end = numOrNull(r.end_min);
+  if(r.duration === "full-day" || start === null) return {start:null, end:null, fullDay:true, status:r.status};
+  if(end === null){
+    var dm = durMinutes(r.duration);
+    end = start + (dm || 60);
+  }
+  if(end <= start) end = start + 60;
+  return {start:start, end:end, fullDay:false, status:r.status};
+}
+function dayBookings(ds){
+  return (bookingsByDate[ds] || []).slice().sort(function(a,b){
+    if(a.fullDay !== b.fullDay) return a.fullDay ? -1 : 1;
+    return (a.start||0) - (b.start||0);
+  });
+}
+/* Would [start,end) break the 2h-gap rule against that day's bookings? */
+function slotConflicts(ds, start, end){
+  return dayBookings(ds).some(function(b){
+    if(b.fullDay) return true;
+    return !(end + GAP_MIN <= b.start || start >= b.end + GAP_MIN);
+  });
+}
+/* Is there any start time that day fitting a booking of durMin (default 1h)? */
+function hasFeasibleSlot(ds, durMin){
+  durMin = durMin || 60;
+  for(var s = DAY_START_MIN; s <= DAY_LAST_START_MIN; s += 30){
+    if(!slotConflicts(ds, s, s + durMin)) return true;
+  }
+  return false;
+}
+/* Free stretches that day, already shrunk by the 2h gap on each side.
+   Last stretch is open-ended: {from:X, to:null} = "from X". */
+function freeGaps(ds){
+  var rows = dayBookings(ds);
+  if(rows.some(function(b){ return b.fullDay; })) return [];
+  var gaps = [], cursor = DAY_START_MIN;
+  rows.forEach(function(b){
+    var segEnd = b.start - GAP_MIN;
+    if(segEnd - cursor >= 60 && cursor <= DAY_LAST_START_MIN) gaps.push({from:cursor, to:segEnd});
+    if(b.end + GAP_MIN > cursor) cursor = b.end + GAP_MIN;
+  });
+  if(cursor <= DAY_LAST_START_MIN) gaps.push({from:cursor, to:null});
+  return gaps;
+}
+function dayState(ds){
+  var rows = dayBookings(ds);
+  if(!rows.length) return "free";
+  return hasFeasibleSlot(ds) ? "partly" : "taken";
 }
 
 function renderCal(){
@@ -1146,20 +1421,26 @@ function renderCal(){
       var date = new Date(viewY, viewM, d);
       var btn = document.createElement("button");
       btn.type = "button"; btn.className = "day"; btn.textContent = d;
-      btn.setAttribute("aria-label", fmtDate(ds));
       if(date.getTime() === today.getTime()) btn.classList.add("today");
-      if(date < today){ btn.classList.add("past"); btn.disabled = true; }
-      else if(taken[ds] === "confirmed"){
-        btn.classList.add("taken"); btn.disabled = true;
-        btn.innerHTML = d + '<span class="dot"></span>';
-      } else if(taken[ds] === "pending"){
-        btn.classList.add("pending"); btn.disabled = true;
-        btn.innerHTML = d + '<span class="dot"></span>';
+      if(date < today){
+        btn.classList.add("past"); btn.disabled = true;
+        btn.setAttribute("aria-label", fmtDate(ds));
       } else {
+        var state = dayState(ds);
+        btn.classList.add(state);
+        if(state !== "free") btn.innerHTML = d + '<span class="dot"></span>';
         if(ds === selected) btn.classList.add("sel");
+        else if(ds === infoDay) btn.classList.add("info");
+        var stateLbl = state === "partly" ? (I18N[lang] && I18N[lang].lgPartly) || ""
+          : state === "taken" ? (I18N[lang] && I18N[lang].lgTaken) || "" : "";
+        btn.setAttribute("aria-label", fmtDate(ds) + (stateLbl ? " — " + stateLbl : ""));
         btn.addEventListener("click", function(){
-          selected = ds; renderCal(); updateSelBox();
-          document.getElementById("fService").focus({preventScroll:true});
+          infoDay = ds;
+          if(state !== "taken"){
+            selected = ds;
+            document.getElementById("fService").focus({preventScroll:true});
+          }
+          renderCal(); updateSelBox(); renderDayInfo(); updateTimeSummary();
         });
       }
       grid.appendChild(btn);
@@ -1187,17 +1468,90 @@ function updateSelBox(){
   }
 }
 
+/* Booked ranges + free gaps for the tapped day, under the calendar. */
+function renderDayInfo(){
+  var box = document.getElementById("dayInfo");
+  if(!box) return;
+  if(!infoDay){ box.hidden = true; box.innerHTML = ""; return; }
+  var rows = dayBookings(infoDay);
+  var html = "<h4>" + esc(fmtDate(infoDay)) + "</h4>";
+  if(!rows.length){
+    html += '<p class="free-line">' + esc(t().noBooked) + "</p>";
+  } else {
+    html += "<p>" + esc(t().bookedLbl) + "</p><div>";
+    rows.forEach(function(b){
+      var range = b.fullDay ? t().fullDayLbl : fmtMin(b.start) + "–" + fmtMin(b.end);
+      var st = (t().status && t().status[b.status]) || b.status || "";
+      html += '<span class="time-chip' + (b.status === "confirmed" ? " confirmed" : "") + '">' +
+        esc(range) + (st ? " · " + esc(st) : "") + "</span>";
+    });
+    html += "</div>";
+    var gaps = freeGaps(infoDay);
+    if(gaps.length){
+      var parts = gaps.map(function(g){
+        if(g.to === null) return t().fromLbl + fmtMin(g.from);
+        if(g.from <= DAY_START_MIN) return t().untilLbl + fmtMin(g.to);
+        return fmtMin(g.from) + "–" + fmtMin(g.to);
+      });
+      html += '<p class="free-line">' + esc(t().freeLbl + parts.join(", ")) + "</p>";
+    } else {
+      html += '<p class="full-line">' + esc(t().fullyBooked) + "</p>";
+    }
+    html += "<p>" + esc(t().gapNote) + "</p>";
+  }
+  box.innerHTML = html;
+  box.hidden = false;
+}
+
+/* From–to summary under the time selects; flags a 2h-gap clash live. */
+function chosenSlot(){
+  var duration = document.getElementById("fDuration").value;
+  var startVal = document.getElementById("fStart").value;
+  var start = startVal === "" ? null : parseInt(startVal, 10);
+  var dm = durMinutes(duration);
+  return {duration:duration, start:start, end:(start !== null && dm) ? start + dm : null};
+}
+function slotBadForSelected(slot){
+  if(!selected || !slot.duration) return false;
+  if(slot.duration === "full-day") return dayBookings(selected).length > 0;
+  if(slot.start === null || slot.end === null) return false;
+  return slotConflicts(selected, slot.start, slot.end);
+}
+function updateTimeSummary(){
+  var startEl = document.getElementById("fStart");
+  var box = document.getElementById("timeSummary");
+  if(!startEl || !box) return;
+  var slot = chosenSlot();
+  var full = slot.duration === "full-day";
+  startEl.disabled = full;
+  startEl.required = !full;
+  var text = "";
+  if(full) text = t().summaryFull;
+  else if(slot.start !== null && slot.end !== null){
+    var durLbl = (t().durations && t().durations[slot.duration]) || slot.duration;
+    text = t().summaryRange.replace("{from}", fmtMin(slot.start)).replace("{to}", fmtMin(slot.end)).replace("{dur}", durLbl);
+  }
+  var bad = slotBadForSelected(slot);
+  if(bad) text = (text ? text + " " : "") + t().conflictShort;
+  box.textContent = text;
+  box.className = "time-summary" + (text ? " show" : "") + (bad ? " bad" : "");
+}
+document.getElementById("fStart").addEventListener("change", updateTimeSummary);
+document.getElementById("fDuration").addEventListener("change", updateTimeSummary);
+
 function loadTaken(){
   return rpc("bubble_taken_dates", {}).then(function(data){
-    taken = {};
+    bookingsByDate = {};
     (Array.isArray(data) ? data : []).forEach(function(r){
       if(!r || !r.booking_date) return;
       if(r.status !== "pending" && r.status !== "confirmed") return;
-      if(r.status === "confirmed" || !taken[r.booking_date]) taken[r.booking_date] = r.status;
+      var ds = String(r.booking_date).slice(0,10);
+      if(!bookingsByDate[ds]) bookingsByDate[ds] = [];
+      bookingsByDate[ds].push(normSlot(r));
     });
     document.getElementById("calNote").style.display = "none";
-    if(selected && taken[selected]) selected = null;
-    renderCal(); updateSelBox();
+    if(selected && dayState(selected) === "taken") selected = null;
+    renderCal(); updateSelBox(); renderDayInfo(); updateTimeSummary();
   }).catch(function(){
     document.getElementById("calNote").style.display = "block";
     renderCal();
@@ -1220,6 +1574,17 @@ function showMsg(kind, html){
 document.getElementById("bookForm").addEventListener("submit", function(e){
   e.preventDefault();
   if(!selected){ showMsg("err", t().pickDate); document.getElementById("book").scrollIntoView({behavior:"smooth"}); return; }
+  var slot = chosenSlot();
+  var duration = slot.duration;
+  if(!duration){ showMsg("err", t().pickDuration); document.getElementById("fDuration").focus(); return; }
+  if(duration !== "full-day" && slot.start === null){ showMsg("err", t().pickStart); document.getElementById("fStart").focus(); return; }
+  if(slotBadForSelected(slot)){
+    infoDay = selected;
+    renderCal(); renderDayInfo(); updateTimeSummary();
+    showMsg("err", t().conflict);
+    return;
+  }
+  var bookedDate = selected;
   var btn = document.getElementById("submitBtn");
   var orig = btn.textContent;
   btn.disabled = true; btn.textContent = t().sending;
@@ -1229,17 +1594,28 @@ document.getElementById("bookForm").addEventListener("submit", function(e){
     p_name: document.getElementById("fName").value.trim(),
     p_phone: document.getElementById("fPhone").value.trim(),
     p_message: document.getElementById("fMsg").value.trim(),
-    p_postcode: document.getElementById("fPostcode").value.trim().toUpperCase()
+    p_postcode: document.getElementById("fPostcode").value.trim().toUpperCase(),
+    p_duration: duration,
+    p_start_min: duration === "full-day" ? null : slot.start
   }).then(function(res){
     btn.disabled = false; btn.textContent = orig;
     if(res && res.ok){
       showMsg("ok", t().success + ' <a href="'+FB_URL+'" target="_blank" rel="noopener">Facebook →</a>');
-      taken[selected] = "pending";
+      if(!bookingsByDate[bookedDate]) bookingsByDate[bookedDate] = [];
+      bookingsByDate[bookedDate].push(duration === "full-day"
+        ? {start:null, end:null, fullDay:true, status:"pending"}
+        : {start:slot.start, end:slot.end, fullDay:false, status:"pending"});
+      infoDay = bookedDate;
       selected = null;
-      renderCal(); updateSelBox();
       document.getElementById("bookForm").reset();
+      renderCal(); updateSelBox(); renderDayInfo(); updateTimeSummary();
+      loadTaken();
+    } else if(res && res.error === "conflict"){
+      infoDay = bookedDate;
+      showMsg("err", t().conflict);
       loadTaken();
     } else if(res && res.error === "taken"){
+      infoDay = bookedDate;
       showMsg("err", t().taken);
       loadTaken();
     } else {
@@ -1297,7 +1673,9 @@ function splitBookings(bookings){
   upcoming.sort(function(a,b){
     var r = (rank[a.status] != null ? rank[a.status] : 3) - (rank[b.status] != null ? rank[b.status] : 3);
     if(r) return r;
-    return String(a.booking_date).localeCompare(String(b.booking_date));
+    var dc = String(a.booking_date).localeCompare(String(b.booking_date));
+    if(dc) return dc;
+    return (numOrNull(a.start_min) == null ? -1 : numOrNull(a.start_min)) - (numOrNull(b.start_min) == null ? -1 : numOrNull(b.start_min));
   });
   history.sort(function(a,b){
     var c = String(b.booking_date).localeCompare(String(a.booking_date));
@@ -1375,11 +1753,19 @@ function renderAdmin(bookings){
     var div = document.createElement("div");
     div.className = "bk" + (adminTab === "history" ? " history" : "");
     var svc = (t().services[b.service] || b.service || "");
+    var dur = b.duration ? ((t().durations && t().durations[b.duration]) || b.duration) : "";
+    var bStart = numOrNull(b.start_min), bEnd = numOrNull(b.end_min);
+    if(bStart !== null && bEnd === null){ var bDm = durMinutes(b.duration); bEnd = bStart + (bDm || 60); }
+    var timeLine = "";
+    if(b.duration === "full-day") timeLine = t().adminTimeLbl + t().fullDayLbl;
+    else if(bStart !== null) timeLine = t().adminTimeLbl + fmtMin(bStart) + "–" + fmtMin(bEnd) + (dur ? " · " + dur : "");
+    else if(dur) timeLine = t().durationLbl + dur;
     var created = fmtCreated(b);
     div.innerHTML =
       '<div class="bk-top"><strong>' + esc(fmtDate(String(b.booking_date).slice(0,10))) + '</strong>' +
       '<span class="st ' + esc(b.status) + '">' + esc(t().status[b.status] || b.status) + '</span></div>' +
       '<p>' + esc(svc) + '</p>' +
+      (timeLine ? '<p><strong>' + esc(timeLine) + '</strong></p>' : '') +
       '<p><strong>' + esc(b.name) + '</strong> · <a href="tel:' + esc(String(b.phone||"").replace(/\s/g,"")) + '">' + esc(b.phone) + '</a></p>' +
       (b.postcode ? '<p><strong>' + esc(t().postcodeLbl + b.postcode) + '</strong></p>' : '') +
       (b.message ? '<p>' + esc(b.message) + '</p>' : '') +
