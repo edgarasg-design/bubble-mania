@@ -208,6 +208,23 @@ textarea{min-height:92px;resize:vertical}
 .admin-gal-del:disabled{opacity:.55;cursor:wait}
 .admin-gal-empty{color:var(--muted);font-weight:700;margin-top:14px}
 
+/* admin booking notifications */
+.admin-notify{margin-top:26px;border-top:2px solid var(--line);padding-top:20px}
+.admin-notify h4{margin:0 0 4px;font-size:1.15rem;font-weight:900}
+.admin-notify p{color:var(--muted);margin:0 0 12px;font-size:.94rem}
+.admin-notify p b{color:var(--ink)}
+.admin-notify ol{color:var(--muted);margin:0 0 12px;padding-left:22px;font-size:.94rem}
+.admin-notify ol li{margin-bottom:6px}
+.admin-notify code{background:#f1eaff;color:var(--purple);font-weight:800;border-radius:8px;padding:2px 8px;word-break:break-word}
+.notify-warn{background:#fff7e0;border:2px solid #ffe1a8;color:#7a5200 !important;border-radius:16px;padding:12px 15px;font-weight:700}
+.notify-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.notify-row button{border:0;border-radius:999px;padding:11px 22px;font-weight:900;cursor:pointer;min-height:44px}
+.notify-save{background:linear-gradient(90deg,var(--purple),var(--pink));color:#fff}
+.notify-test{background:#25d366;color:#fff}
+.notify-status{margin-top:12px !important;font-weight:800}
+.notify-status.ok{color:#065f46}
+.notify-status.err{color:#b91c1c}
+
 /* lightbox */
 .lightbox{position:fixed;inset:0;background:rgba(24,10,48,.94);display:none;z-index:150;flex-direction:column;align-items:center;justify-content:center;padding:18px}
 .lightbox.open{display:flex}
@@ -595,6 +612,24 @@ footer .admin-link{background:none;border:0;color:var(--muted);cursor:pointer;te
       </div>
       <div class="filter-chips" id="historyChips" style="display:none"></div>
       <div id="adminItems"></div>
+      <div class="admin-notify" id="adminNotify">
+        <h4 data-i18n="notifyTitle">🔔 Booking notifications</h4>
+        <p data-i18n="notifyEmail">📧 <b>Email:</b> every new booking request is emailed automatically to <b>bubblemaniafoam@gmail.com</b>. First time only: FormSubmit sends an activation email to that inbox — open it and click “Activate Form” once, then notifications arrive by themselves.</p>
+        <p data-i18n="notifyWaIntro">💬 <b>WhatsApp to Vera (+44 7853 679897):</b> one-time free setup with CallMeBot:</p>
+        <ol>
+          <li data-i18n="notifyStep1">Open the <a href="https://www.callmebot.com/blog/free-api-whatsapp-messages/" target="_blank" rel="noopener">CallMeBot WhatsApp setup page</a> and add the bot number shown there to Vera's phone contacts.</li>
+          <li data-i18n="notifyStep2">From Vera's WhatsApp, send that contact this exact message: <code>I allow callmebot to send me messages</code></li>
+          <li data-i18n="notifyStep3">The bot replies with an API key — paste it below and save.</li>
+        </ol>
+        <p class="notify-warn" data-i18n="notifyWarn">⚠️ Saving the key here only stores it on this device. For WhatsApp alerts from every customer's booking, send the API key to Edgaras so it can be added to the website code.</p>
+        <label for="callmebotKey" data-i18n="notifyKeyLbl">CallMeBot API key</label>
+        <input id="callmebotKey" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="123456">
+        <div class="notify-row">
+          <button class="notify-save" id="callmebotSave" type="button" data-i18n="notifySave">Save key</button>
+          <button class="notify-test" id="callmebotTest" type="button" data-i18n="notifyTest">Send test WhatsApp</button>
+        </div>
+        <p class="notify-status" id="notifyStatus" role="status"></p>
+      </div>
       <div class="admin-gal" id="adminGallery">
         <h4 data-i18n="adminGalTitle">📸 Gallery photos</h4>
         <p class="hint" data-i18n="adminGalHint">Upload photos from your phone — the Bubble Mania logo is added automatically and they appear at the top of the gallery.</p>
@@ -644,6 +679,17 @@ var APP_VERSION = "1.0.0";
 var SUPABASE_URL = "https://dqpkuhxfgdpocahwhcmc.supabase.co";
 var SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRxcGt1aHhmZ2Rwb2NhaHdoY21jIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcwMTU5MzksImV4cCI6MjExMjU5MTkzOX0.A5o65ofsjrjtFdjhpt-fhkUIwDLGL5HL1clORydWPO8";
 var FB_URL = "https://www.facebook.com/profile.php?id=61560361672000";
+
+/* Booking-request notifications to Vera (fire-and-forget; a failed
+   notification never blocks or undoes a successful booking).
+   Email: FormSubmit AJAX relay to the Bubble Mania inbox — no key needed,
+   but the inbox must click FormSubmit's one-time "Activate Form" email.
+   WhatsApp: CallMeBot. Paste Vera's CallMeBot API key here to switch
+   WhatsApp alerts on for bookings from every customer's phone. A key saved
+   in Admin only lives in that one browser, so this constant is the real one. */
+var NOTIFY_EMAIL_URL = "https://formsubmit.co/ajax/bubblemaniafoam@gmail.com";
+var CALLMEBOT_PHONE = "447853679897";
+var CALLMEBOT_APIKEY = "";
 
 function rpc(fn, args){
   return fetch(SUPABASE_URL + "/rest/v1/rpc/" + fn, {
@@ -920,9 +966,9 @@ var DYN = {
     weekdays:["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],
     daySuffix:"",
     services:{"bubble-house":"🫧 Bubble House","foam-party":"☁️ Foam Party","bouncy-castle":"🏰 Bouncy Castle","combo":"✨ Combo"},
-    noBookings:"No bookings yet.", confirmBtn:"✓ Confirm", pendingBtn:"◐ Pending", cancelBtn:"✕ Cancel",
-    tabUpcoming:"Upcoming", tabHistory:"History",
-    noUpcoming:"No upcoming bookings.", noHistory:"No past or cancelled bookings yet.",
+    noBookings:"No bookings yet.", confirmBtn:"✓ Accepted", pendingBtn:"◐ Pending", cancelBtn:"✕ Cancel",
+    tabUpcoming:"Active", tabHistory:"History",
+    noUpcoming:"No active bookings.", noHistory:"No past or cancelled bookings yet.",
     createdOn:"Booked on ",
     noteLbl:"🔒 Private note (only admin sees this)", notePh:"e.g. deposit paid, address, gate code, what to bring…",
     noteSave:"Save note", noteSaving:"Saving…", noteSaved:"✓ Note saved", noteFail:"Could not save the note — try again.",
@@ -945,9 +991,9 @@ var DYN = {
     weekdays:["sekmadienis","pirmadienis","antradienis","trečiadienis","ketvirtadienis","penktadienis","šeštadienis"],
     daySuffix:"",
     services:{"bubble-house":"🫧 Burbulų namelis","foam-party":"☁️ Putų vakarėlis","bouncy-castle":"🏰 Pripučiama pilis","combo":"✨ Derinys"},
-    noBookings:"Rezervacijų dar nėra.", confirmBtn:"✓ Patvirtinti", pendingBtn:"◐ Laukia", cancelBtn:"✕ Atšaukti",
-    tabUpcoming:"Artėjantys", tabHistory:"Istorija",
-    noUpcoming:"Artėjančių rezervacijų nėra.", noHistory:"Praėjusių ar atšauktų rezervacijų dar nėra.",
+    noBookings:"Rezervacijų dar nėra.", confirmBtn:"✓ Priimta", pendingBtn:"◐ Laukia", cancelBtn:"✕ Atšaukti",
+    tabUpcoming:"Aktyvūs", tabHistory:"Istorija",
+    noUpcoming:"Aktyvių rezervacijų nėra.", noHistory:"Praėjusių ar atšauktų rezervacijų dar nėra.",
     createdOn:"Užsakyta: ",
     noteLbl:"🔒 Privati pastaba (mato tik admin)", notePh:"pvz. depozitas sumokėtas, adresas, vartų kodas, ką atsivežti…",
     noteSave:"Išsaugoti pastabą", noteSaving:"Saugoma…", noteSaved:"✓ Pastaba išsaugota", noteFail:"Nepavyko išsaugoti pastabos — bandykite dar kartą.",
@@ -970,9 +1016,9 @@ var DYN = {
     weekdays:["воскресенье","понедельник","вторник","среда","четверг","пятница","суббота"],
     daySuffix:"",
     services:{"bubble-house":"🫧 Бабл-хаус","foam-party":"☁️ Пенная вечеринка","bouncy-castle":"🏰 Батут","combo":"✨ Комбо"},
-    noBookings:"Пока нет бронирований.", confirmBtn:"✓ Подтвердить", pendingBtn:"◐ Ожидает", cancelBtn:"✕ Отменить",
-    tabUpcoming:"Предстоящие", tabHistory:"История",
-    noUpcoming:"Предстоящих бронирований нет.", noHistory:"Прошедших или отменённых бронирований пока нет.",
+    noBookings:"Пока нет бронирований.", confirmBtn:"✓ Принято", pendingBtn:"◐ Ожидает", cancelBtn:"✕ Отменить",
+    tabUpcoming:"Активные", tabHistory:"История",
+    noUpcoming:"Активных бронирований нет.", noHistory:"Прошедших или отменённых бронирований пока нет.",
     createdOn:"Заявка от ",
     noteLbl:"🔒 Личная заметка (видит только админ)", notePh:"например: депозит оплачен, адрес, код ворот, что привезти…",
     noteSave:"Сохранить заметку", noteSaving:"Сохранение…", noteSaved:"✓ Заметка сохранена", noteFail:"Не удалось сохранить заметку — попробуйте ещё раз.",
@@ -995,9 +1041,9 @@ var DYN = {
     weekdays:["svētdiena","pirmdiena","otrdiena","trešdiena","ceturtdiena","piektdiena","sestdiena"],
     daySuffix:".",
     services:{"bubble-house":"🫧 Burbuļu mājiņa","foam-party":"☁️ Putu ballīte","bouncy-castle":"🏰 Piepūšamā pils","combo":"✨ Kombinācija"},
-    noBookings:"Rezervāciju vēl nav.", confirmBtn:"✓ Apstiprināt", pendingBtn:"◐ Gaida", cancelBtn:"✕ Atcelt",
-    tabUpcoming:"Gaidāmās", tabHistory:"Vēsture",
-    noUpcoming:"Gaidāmu rezervāciju nav.", noHistory:"Pagājušu vai atceltu rezervāciju vēl nav.",
+    noBookings:"Rezervāciju vēl nav.", confirmBtn:"✓ Pieņemts", pendingBtn:"◐ Gaida", cancelBtn:"✕ Atcelt",
+    tabUpcoming:"Aktīvās", tabHistory:"Vēsture",
+    noUpcoming:"Nav aktīvu rezervāciju.", noHistory:"Pagājušu vai atceltu rezervāciju vēl nav.",
     createdOn:"Pieteikts: ",
     noteLbl:"🔒 Privāta piezīme (redz tikai administrators)", notePh:"piemēram, depozīts samaksāts, adrese, vārtu kods, kas jāatved…",
     noteSave:"Saglabāt piezīmi", noteSaving:"Saglabā…", noteSaved:"✓ Piezīme saglabāta", noteFail:"Neizdevās saglabāt piezīmi — mēģiniet vēlreiz.",
@@ -1020,9 +1066,9 @@ var DYN = {
     weekdays:["niedziela","poniedziałek","wtorek","środa","czwartek","piątek","sobota"],
     daySuffix:"",
     services:{"bubble-house":"🫧 Bubble House","foam-party":"☁️ Impreza w pianie","bouncy-castle":"🏰 Dmuchany zamek","combo":"✨ Zestaw"},
-    noBookings:"Brak rezerwacji.", confirmBtn:"✓ Potwierdź", pendingBtn:"◐ Oczekuje", cancelBtn:"✕ Anuluj",
-    tabUpcoming:"Nadchodzące", tabHistory:"Historia",
-    noUpcoming:"Brak nadchodzących rezerwacji.", noHistory:"Brak minionych lub anulowanych rezerwacji.",
+    noBookings:"Brak rezerwacji.", confirmBtn:"✓ Zaakceptowane", pendingBtn:"◐ Oczekuje", cancelBtn:"✕ Anuluj",
+    tabUpcoming:"Aktywne", tabHistory:"Historia",
+    noUpcoming:"Brak aktywnych rezerwacji.", noHistory:"Brak minionych lub anulowanych rezerwacji.",
     createdOn:"Zgłoszono: ",
     noteLbl:"🔒 Prywatna notatka (widzi tylko admin)", notePh:"np. depozyt opłacony, adres, kod do bramy, co przywieźć…",
     noteSave:"Zapisz notatkę", noteSaving:"Zapisywanie…", noteSaved:"✓ Notatka zapisana", noteFail:"Nie udało się zapisać notatki — spróbuj ponownie.",
@@ -1044,31 +1090,31 @@ var EXTRA_STATIC = {
 Object.keys(EXTRA_STATIC).forEach(function(l){ Object.assign(I18N[l], EXTRA_STATIC[l]); });
 var EXTRA_DYN = {
   en:{completeBtn:"✓ Mark completed",restoreBtn:"↩ Restore to confirmed",
-    completedToast:"✓ Marked completed — moved to History",restoredToast:"↩ Restored to confirmed",
+    completedToast:"✓ Marked completed",restoredToast:"↩ Restored to confirmed",
     statTotal:"Total booked",statPending:"Pending",statConfirmed:"Confirmed",statCompleted:"Completed",statCancelled:"Cancelled",
     searchPh:"🔍 Search by phone, postcode or name…",filterAll:"All",filterCompleted:"Completed",filterCancelled:"Cancelled",
     noResults:"No bookings match your search.",postcodeLbl:"📍 Postcode: ",
     noCompleted:"No completed bookings yet.",noCancelled:"No cancelled bookings yet."},
   lt:{completeBtn:"✓ Pažymėti atliktu",restoreBtn:"↩ Grąžinti į patvirtintus",
-    completedToast:"✓ Pažymėta atliktu — perkelta į Istoriją",restoredToast:"↩ Grąžinta į patvirtintus",
+    completedToast:"✓ Pažymėta atliktu",restoredToast:"↩ Grąžinta į patvirtintus",
     statTotal:"Iš viso užsakyta",statPending:"Laukia",statConfirmed:"Patvirtinta",statCompleted:"Atlikta",statCancelled:"Atšaukta",
     searchPh:"🔍 Paieška pagal tel. nr., pašto kodą ar vardą…",filterAll:"Visi",filterCompleted:"Atlikti",filterCancelled:"Atšaukti",
     noResults:"Pagal paiešką nieko nerasta.",postcodeLbl:"📍 Pašto kodas: ",
     noCompleted:"Atliktų rezervacijų dar nėra.",noCancelled:"Atšauktų rezervacijų dar nėra."},
   ru:{completeBtn:"✓ Отметить выполненным",restoreBtn:"↩ Вернуть в подтверждённые",
-    completedToast:"✓ Отмечено выполненным — перенесено в Историю",restoredToast:"↩ Возвращено в подтверждённые",
+    completedToast:"✓ Отмечено выполненным",restoredToast:"↩ Возвращено в подтверждённые",
     statTotal:"Всего заявок",statPending:"Ожидает",statConfirmed:"Подтверждено",statCompleted:"Выполнено",statCancelled:"Отменено",
     searchPh:"🔍 Поиск по телефону, индексу или имени…",filterAll:"Все",filterCompleted:"Выполненные",filterCancelled:"Отменённые",
     noResults:"По запросу ничего не найдено.",postcodeLbl:"📍 Почтовый индекс: ",
     noCompleted:"Выполненных бронирований пока нет.",noCancelled:"Отменённых бронирований пока нет."},
   lv:{completeBtn:"✓ Atzīmēt kā izpildītu",restoreBtn:"↩ Atgriezt apstiprinātajos",
-    completedToast:"✓ Atzīmēts kā izpildīts — pārvietots uz Vēsturi",restoredToast:"↩ Atgriezts apstiprinātajos",
+    completedToast:"✓ Atzīmēts kā izpildīts",restoredToast:"↩ Atgriezts apstiprinātajos",
     statTotal:"Kopā rezervēts",statPending:"Gaida",statConfirmed:"Apstiprināts",statCompleted:"Izpildīts",statCancelled:"Atcelts",
     searchPh:"🔍 Meklēt pēc tālruņa, pasta indeksa vai vārda…",filterAll:"Visi",filterCompleted:"Izpildītie",filterCancelled:"Atceltie",
     noResults:"Pēc meklēšanas nekas nav atrasts.",postcodeLbl:"📍 Pasta indekss: ",
     noCompleted:"Izpildītu rezervāciju vēl nav.",noCancelled:"Atceltu rezervāciju vēl nav."},
   pl:{completeBtn:"✓ Oznacz jako zrealizowane",restoreBtn:"↩ Przywróć do potwierdzonych",
-    completedToast:"✓ Oznaczono jako zrealizowane — przeniesiono do Historii",restoredToast:"↩ Przywrócono do potwierdzonych",
+    completedToast:"✓ Oznaczono jako zrealizowane",restoredToast:"↩ Przywrócono do potwierdzonych",
     statTotal:"Wszystkie",statPending:"Oczekuje",statConfirmed:"Potwierdzone",statCompleted:"Zrealizowane",statCancelled:"Anulowane",
     searchPh:"🔍 Szukaj po telefonie, kodzie pocztowym lub imieniu…",filterAll:"Wszystkie",filterCompleted:"Zrealizowane",filterCancelled:"Anulowane",
     noResults:"Brak rezerwacji pasujących do wyszukiwania.",postcodeLbl:"📍 Kod pocztowy: ",
@@ -1136,6 +1182,51 @@ var GAL_ADMIN_DYN = {
   pl:{galDelete:"🗑 Usuń",galUploading:"Przesyłanie zdjęć…",galUploaded:"✓ Zdjęcia dodane do galerii!",galUploadFail:"Nie udało się przesłać niektórych zdjęć — spróbuj ponownie.",galDeleted:"✓ Zdjęcie usunięte",galDeleteFail:"Nie udało się usunąć zdjęcia — spróbuj ponownie."}
 };
 Object.keys(GAL_ADMIN_DYN).forEach(function(l){ Object.assign(DYN[l], GAL_ADMIN_DYN[l]); });
+
+/* ---- booking notification (email + WhatsApp to Vera) strings ---- */
+var NOTIFY_STATIC = {
+  lt:{notifyTitle:"🔔 Rezervacijų pranešimai",
+    notifyEmail:"📧 <b>El. paštas:</b> kiekviena nauja rezervacijos užklausa automatiškai išsiunčiama į <b>bubblemaniafoam@gmail.com</b>. Tik pirmą kartą: FormSubmit į tą dėžutę atsiųs aktyvavimo laišką — atidarykite jį ir vieną kartą paspauskite „Activate Form“, tada pranešimai ateis patys.",
+    notifyWaIntro:"💬 <b>WhatsApp Verai (+44 7853 679897):</b> vienkartinis nemokamas nustatymas per CallMeBot:",
+    notifyStep1:"Atidarykite <a href=\"https://www.callmebot.com/blog/free-api-whatsapp-messages/\" target=\"_blank\" rel=\"noopener\">CallMeBot WhatsApp nustatymo puslapį</a> ir ten nurodytą boto numerį įrašykite į Veros telefono kontaktus.",
+    notifyStep2:"Iš Veros WhatsApp tam kontaktui išsiųskite tiksliai šią žinutę: <code>I allow callmebot to send me messages</code>",
+    notifyStep3:"Botas atsakys API raktu — įklijuokite jį žemiau ir išsaugokite.",
+    notifyWarn:"⚠️ Čia išsaugotas raktas lieka tik šiame įrenginyje. Kad WhatsApp pranešimai ateitų nuo kiekvieno kliento rezervacijos, API raktą atsiųskite Edgarui, kad jį įdėtų į svetainės kodą.",
+    notifyKeyLbl:"CallMeBot API raktas", notifySave:"Išsaugoti raktą", notifyTest:"Siųsti bandomąjį WhatsApp"},
+  ru:{notifyTitle:"🔔 Уведомления о бронированиях",
+    notifyEmail:"📧 <b>Email:</b> каждая новая заявка автоматически отправляется на <b>bubblemaniafoam@gmail.com</b>. Только первый раз: FormSubmit пришлёт письмо активации — откройте его и один раз нажмите «Activate Form», дальше уведомления будут приходить сами.",
+    notifyWaIntro:"💬 <b>WhatsApp Вере (+44 7853 679897):</b> разовая бесплатная настройка через CallMeBot:",
+    notifyStep1:"Откройте <a href=\"https://www.callmebot.com/blog/free-api-whatsapp-messages/\" target=\"_blank\" rel=\"noopener\">страницу настройки CallMeBot WhatsApp</a> и добавьте указанный там номер бота в контакты телефона Веры.",
+    notifyStep2:"Из WhatsApp Веры отправьте этому контакту точное сообщение: <code>I allow callmebot to send me messages</code>",
+    notifyStep3:"Бот ответит API-ключом — вставьте его ниже и сохраните.",
+    notifyWarn:"⚠️ Ключ, сохранённый здесь, остаётся только на этом устройстве. Чтобы WhatsApp-уведомления приходили с бронирований каждого клиента, отправьте API-ключ Эдгарасу, чтобы он добавил его в код сайта.",
+    notifyKeyLbl:"API-ключ CallMeBot", notifySave:"Сохранить ключ", notifyTest:"Отправить тестовый WhatsApp"},
+  lv:{notifyTitle:"🔔 Rezervāciju paziņojumi",
+    notifyEmail:"📧 <b>E-pasts:</b> katrs jauns rezervācijas pieprasījums automātiski tiek nosūtīts uz <b>bubblemaniafoam@gmail.com</b>. Tikai pirmo reizi: FormSubmit uz šo pastkasti nosūtīs aktivizācijas e-pastu — atveriet to un vienu reizi noklikšķiniet “Activate Form”, pēc tam paziņojumi nāks paši.",
+    notifyWaIntro:"💬 <b>WhatsApp Verai (+44 7853 679897):</b> vienreizēja bezmaksas iestatīšana ar CallMeBot:",
+    notifyStep1:"Atveriet <a href=\"https://www.callmebot.com/blog/free-api-whatsapp-messages/\" target=\"_blank\" rel=\"noopener\">CallMeBot WhatsApp iestatīšanas lapu</a> un tur norādīto bota numuru pievienojiet Veras tālruņa kontaktiem.",
+    notifyStep2:"No Veras WhatsApp nosūtiet šim kontaktam precīzi šo ziņu: <code>I allow callmebot to send me messages</code>",
+    notifyStep3:"Bots atbildēs ar API atslēgu — ielīmējiet to zemāk un saglabājiet.",
+    notifyWarn:"⚠️ Šeit saglabātā atslēga paliek tikai šajā ierīcē. Lai WhatsApp paziņojumi nāktu no katra klienta rezervācijas, nosūtiet API atslēgu Edgaram, lai to pievienotu vietnes kodam.",
+    notifyKeyLbl:"CallMeBot API atslēga", notifySave:"Saglabāt atslēgu", notifyTest:"Sūtīt testa WhatsApp"},
+  pl:{notifyTitle:"🔔 Powiadomienia o rezerwacjach",
+    notifyEmail:"📧 <b>Email:</b> każde nowe zapytanie o rezerwację jest automatycznie wysyłane na <b>bubblemaniafoam@gmail.com</b>. Tylko za pierwszym razem: FormSubmit wyśle email aktywacyjny — otwórz go i raz kliknij „Activate Form”, potem powiadomienia będą przychodzić same.",
+    notifyWaIntro:"💬 <b>WhatsApp do Very (+44 7853 679897):</b> jednorazowa darmowa konfiguracja przez CallMeBot:",
+    notifyStep1:"Otwórz <a href=\"https://www.callmebot.com/blog/free-api-whatsapp-messages/\" target=\"_blank\" rel=\"noopener\">stronę konfiguracji CallMeBot WhatsApp</a> i dodaj podany tam numer bota do kontaktów w telefonie Very.",
+    notifyStep2:"Z WhatsApp Very wyślij do tego kontaktu dokładnie tę wiadomość: <code>I allow callmebot to send me messages</code>",
+    notifyStep3:"Bot odpowie kluczem API — wklej go poniżej i zapisz.",
+    notifyWarn:"⚠️ Klucz zapisany tutaj zostaje tylko na tym urządzeniu. Aby powiadomienia WhatsApp przychodziły z rezerwacji każdego klienta, wyślij klucz API do Edgarasa, aby dodał go do kodu strony.",
+    notifyKeyLbl:"Klucz API CallMeBot", notifySave:"Zapisz klucz", notifyTest:"Wyślij testowy WhatsApp"}
+};
+Object.keys(NOTIFY_STATIC).forEach(function(l){ Object.assign(I18N[l], NOTIFY_STATIC[l]); });
+var NOTIFY_DYN = {
+  en:{notifySaved:"✓ API key saved on this device.",notifyCleared:"API key removed from this device.",notifyNoKey:"⚠️ No API key yet — paste the key from CallMeBot first.",notifyTestSent:"✓ Test WhatsApp sent — check Vera's phone.",notifyTestFail:"Could not send the test — check the key and try again.",notifyOnSite:"✓ WhatsApp is switched on in the website code."},
+  lt:{notifySaved:"✓ API raktas išsaugotas šiame įrenginyje.",notifyCleared:"API raktas pašalintas iš šio įrenginio.",notifyNoKey:"⚠️ API rakto dar nėra — pirmiausia įklijuokite raktą iš CallMeBot.",notifyTestSent:"✓ Bandomasis WhatsApp išsiųstas — patikrinkite Veros telefoną.",notifyTestFail:"Nepavyko išsiųsti bandymo — patikrinkite raktą ir bandykite dar kartą.",notifyOnSite:"✓ WhatsApp įjungtas svetainės kode."},
+  ru:{notifySaved:"✓ API-ключ сохранён на этом устройстве.",notifyCleared:"API-ключ удалён с этого устройства.",notifyNoKey:"⚠️ API-ключа ещё нет — сначала вставьте ключ от CallMeBot.",notifyTestSent:"✓ Тестовый WhatsApp отправлен — проверьте телефон Веры.",notifyTestFail:"Не удалось отправить тест — проверьте ключ и попробуйте ещё раз.",notifyOnSite:"✓ WhatsApp включён в коде сайта."},
+  lv:{notifySaved:"✓ API atslēga saglabāta šajā ierīcē.",notifyCleared:"API atslēga noņemta no šīs ierīces.",notifyNoKey:"⚠️ API atslēgas vēl nav — vispirms ielīmējiet atslēgu no CallMeBot.",notifyTestSent:"✓ Testa WhatsApp nosūtīts — pārbaudiet Veras tālruni.",notifyTestFail:"Neizdevās nosūtīt testu — pārbaudiet atslēgu un mēģiniet vēlreiz.",notifyOnSite:"✓ WhatsApp ir ieslēgts vietnes kodā."},
+  pl:{notifySaved:"✓ Klucz API zapisany na tym urządzeniu.",notifyCleared:"Klucz API usunięty z tego urządzenia.",notifyNoKey:"⚠️ Brak klucza API — najpierw wklej klucz z CallMeBot.",notifyTestSent:"✓ Testowy WhatsApp wysłany — sprawdź telefon Very.",notifyTestFail:"Nie udało się wysłać testu — sprawdź klucz i spróbuj ponownie.",notifyOnSite:"✓ WhatsApp jest włączony w kodzie strony."}
+};
+Object.keys(NOTIFY_DYN).forEach(function(l){ Object.assign(DYN[l], NOTIFY_DYN[l]); });
 
 /* ---- booking duration strings ---- */
 var DUR_STATIC = {
@@ -1359,6 +1450,7 @@ function setLang(l){
   renderCal(); updateSelBox(); renderDayInfo(); updateTimeSummary(); updateShareLinks(); updateLightboxLabels();
   if(typeof adminBookings !== "undefined" && adminBookings) renderAdmin(adminBookings);
   if(typeof adminGalPhotos !== "undefined" && adminGalPhotos.length) renderAdminGallery();
+  if(typeof notifyStatus === "function" && typeof CALLMEBOT_APIKEY !== "undefined" && CALLMEBOT_APIKEY) notifyStatus(t().notifyOnSite, "ok");
 }
 document.querySelectorAll(".lang button[data-lang]").forEach(function(b){
   b.addEventListener("click", function(){ setLang(b.getAttribute("data-lang")); });
@@ -1631,6 +1723,68 @@ document.querySelectorAll("[data-service]").forEach(function(a){
   });
 });
 
+/* ---------- booking notifications to Vera (email + WhatsApp) ---------- */
+function callMeBotKey(){
+  if(CALLMEBOT_APIKEY) return CALLMEBOT_APIKEY;
+  try{ return (localStorage.getItem("bubbleCallMeBotKey") || "").trim(); }catch(e){ return ""; }
+}
+function sendWhatsAppToVera(text){
+  var key = callMeBotKey();
+  if(!key) return null;
+  var url = "https://api.callmebot.com/whatsapp.php?phone=" + encodeURIComponent(CALLMEBOT_PHONE) +
+    "&text=" + encodeURIComponent(text) + "&apikey=" + encodeURIComponent(key);
+  return fetch(url, { mode: "no-cors" });
+}
+function notifyVera(b){
+  /* b: {date, service, name, phone, email, postcode, message, duration, start, end} */
+  try{
+    var svc = (t().services && t().services[b.service]) || b.service;
+    var dur = (t().durations && t().durations[b.duration]) || b.duration;
+    var time = b.duration === "full-day" ? "Full day"
+      : (b.start !== null && b.end !== null ? fmtMin(b.start) + "–" + fmtMin(b.end) : "");
+    var dateTxt = fmtDate(b.date) + " (" + b.date + ")";
+    /* 1) Email via FormSubmit */
+    try{
+      fetch(NOTIFY_EMAIL_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        body: JSON.stringify({
+          _subject: "New Bubble Mania booking request — " + dateTxt,
+          _template: "table",
+          _captcha: "false",
+          _replyto: b.email || "",
+          "Date": dateTxt,
+          "Time": time,
+          "Duration": dur,
+          "Service": svc,
+          "Name": b.name,
+          "Phone": b.phone,
+          "Email": b.email,
+          "Postcode": b.postcode,
+          "Message": b.message || "—"
+        })
+      }).catch(function(){});
+    }catch(e){}
+    /* 2) WhatsApp via CallMeBot (only once Vera's API key is set) */
+    try{
+      var lines = [
+        "🫧 New Bubble Mania booking request!",
+        "📅 " + dateTxt,
+        "🕐 " + time + (b.duration === "full-day" ? "" : " (" + dur + ")"),
+        svc,
+        "👤 " + b.name,
+        "📞 " + b.phone,
+        "📧 " + b.email,
+        "📍 " + b.postcode
+      ];
+      if(b.message) lines.push("💬 " + b.message);
+      lines.push("Please contact the customer to confirm.");
+      var wa = sendWhatsAppToVera(lines.join("\n"));
+      if(wa && wa.catch) wa.catch(function(){});
+    }catch(e){}
+  }catch(e){ /* notifications must never break the booking */ }
+}
+
 /* ---------- booking form ---------- */
 var formMsg = document.getElementById("formMsg");
 function showMsg(kind, html){
@@ -1657,22 +1811,35 @@ document.getElementById("bookForm").addEventListener("submit", function(e){
     return;
   }
   var bookedDate = selected;
+  var booking = {
+    date: selected,
+    service: document.getElementById("fService").value,
+    name: document.getElementById("fName").value.trim(),
+    phone: document.getElementById("fPhone").value.trim(),
+    email: document.getElementById("fEmail").value.trim(),
+    message: document.getElementById("fMsg").value.trim(),
+    postcode: document.getElementById("fPostcode").value.trim().toUpperCase(),
+    duration: duration,
+    start: duration === "full-day" ? null : slot.start,
+    end: duration === "full-day" ? null : slot.end
+  };
   var btn = document.getElementById("submitBtn");
   var orig = btn.textContent;
   btn.disabled = true; btn.textContent = t().sending;
   rpc("bubble_create_booking", {
-    p_date: selected,
-    p_service: document.getElementById("fService").value,
-    p_name: document.getElementById("fName").value.trim(),
-    p_phone: document.getElementById("fPhone").value.trim(),
-    p_email: document.getElementById("fEmail").value.trim(),
-    p_message: document.getElementById("fMsg").value.trim(),
-    p_postcode: document.getElementById("fPostcode").value.trim().toUpperCase(),
-    p_duration: duration,
-    p_start_min: duration === "full-day" ? null : slot.start
+    p_date: booking.date,
+    p_service: booking.service,
+    p_name: booking.name,
+    p_phone: booking.phone,
+    p_email: booking.email,
+    p_message: booking.message,
+    p_postcode: booking.postcode,
+    p_duration: booking.duration,
+    p_start_min: booking.start
   }).then(function(res){
     btn.disabled = false; btn.textContent = orig;
     if(res && res.ok){
+      notifyVera(booking); /* email + WhatsApp to Vera, fire-and-forget */
       showMsg("ok", t().success + ' <a href="'+FB_URL+'" target="_blank" rel="noopener">Facebook →</a>');
       if(!bookingsByDate[bookedDate]) bookingsByDate[bookedDate] = [];
       bookingsByDate[bookedDate].push(duration === "full-day"
@@ -1719,6 +1886,7 @@ var adminTab = "upcoming";
 var adminSearchQ = "";
 var historyFilter = "all";
 var noteDrafts = {};
+var adminTransitionTimer = null;
 
 var toastTimer = null;
 function showToast(text, isErr){
@@ -1800,12 +1968,67 @@ function fmtCreated(b){
   return fmtDate(ds) + ", " + pad(d.getHours()) + ":" + pad(d.getMinutes());
 }
 
+/* Booked end as a timestamp: booking_date + end_min (local time).
+   Full-day and legacy bookings without a start time end at 23:59 that day.
+   A missing end_min is derived from start + duration, as elsewhere. */
+function bookingEndTime(b){
+  var p = String(b.booking_date || "").slice(0,10).split("-");
+  if(p.length !== 3) return null;
+  var y = +p[0], mo = +p[1], d = +p[2];
+  if(!y || !mo || !d) return null;
+  var start = numOrNull(b.start_min), end = numOrNull(b.end_min), endMin;
+  if(b.duration === "full-day" || start === null){
+    endMin = 1439; /* 23:59 */
+  } else {
+    if(end === null){ var dm = durMinutes(b.duration); end = start + (dm || 60); }
+    if(end <= start) end = start + 60;
+    endMin = end;
+  }
+  var dt = new Date(y, mo - 1, d, 0, endMin, 0, 0);
+  return isNaN(dt.getTime()) ? null : dt.getTime();
+}
+/* Active until the booked end time passes. Completed/cancelled bookings
+   go to History immediately, whatever their date. */
+function isActiveBooking(b, now){
+  if(b.status !== "pending" && b.status !== "confirmed") return false;
+  var end = bookingEndTime(b);
+  return end !== null && end > now;
+}
+/* Re-render the moment the next active booking ends, so it moves to
+   History by itself while admin is open. */
+function scheduleAdminTransition(bookings){
+  if(adminTransitionTimer){ clearTimeout(adminTransitionTimer); adminTransitionTimer = null; }
+  var now = Date.now(), next = null;
+  (bookings || []).forEach(function(b){
+    if(b.status !== "pending" && b.status !== "confirmed") return;
+    var end = bookingEndTime(b);
+    if(end !== null && end > now && (next === null || end < next)) next = end;
+  });
+  if(next === null) return;
+  var delay = Math.min(next - now + 100, 2147483647);
+  adminTransitionTimer = setTimeout(function(){
+    adminTransitionTimer = null;
+    if(!adminBookings) return;
+    if(Date.now() < next){ scheduleAdminTransition(adminBookings); return; }
+    rerenderAdminPreservingNoteFocus();
+  }, delay);
+}
+function rerenderAdminPreservingNoteFocus(){
+  var ae = document.activeElement, id = ae && ae.id, selStart = null, selEnd = null;
+  if(ae && id && ae.tagName === "TEXTAREA"){
+    try{ selStart = ae.selectionStart; selEnd = ae.selectionEnd; }catch(e){}
+  }
+  renderAdmin(adminBookings);
+  if(id && selStart !== null){
+    var el = document.getElementById(id);
+    if(el){ el.focus(); try{ el.setSelectionRange(selStart, selEnd); }catch(e){} }
+  }
+}
 function splitBookings(bookings){
-  var todayStr = dstr(today.getFullYear(), today.getMonth(), today.getDate());
+  var now = Date.now();
   var upcoming = [], history = [];
   bookings.forEach(function(b){
-    var ds = String(b.booking_date || "").slice(0,10);
-    if(ds >= todayStr && (b.status === "pending" || b.status === "confirmed")) upcoming.push(b);
+    if(isActiveBooking(b, now)) upcoming.push(b);
     else history.push(b);
   });
   var rank = { pending:0, confirmed:1, cancelled:2 };
@@ -1819,6 +2042,8 @@ function splitBookings(bookings){
   history.sort(function(a,b){
     var c = String(b.booking_date).localeCompare(String(a.booking_date));
     if(c) return c;
+    var ea = bookingEndTime(a) || 0, eb = bookingEndTime(b) || 0;
+    if(eb !== ea) return eb - ea;
     return String(b.created_at || "").localeCompare(String(a.created_at || ""));
   });
   return { upcoming: upcoming, history: history };
@@ -1847,6 +2072,7 @@ function renderStats(bookings){
 }
 function renderAdmin(bookings){
   adminBookings = bookings;
+  scheduleAdminTransition(bookings);
   renderStats(bookings);
   var filtered = bookings.filter(matchesSearch);
   var parts = splitBookings(filtered);
@@ -1916,9 +2142,14 @@ function renderAdmin(bookings){
     if(b.status === "completed"){
       cfgs = [["confirmed",t().restoreBtn,"b-restore"]];
     } else {
+      /* "Accepted" is the main action while the booking is upcoming.
+         "Mark completed" only appears once the booked end time has
+         passed (the booking has moved to History). */
+      var endTime = bookingEndTime(b);
+      var eventEnded = endTime !== null && endTime <= Date.now();
       cfgs = [];
       if(b.status !== "confirmed") cfgs.push(["confirmed",t().confirmBtn,"b-confirm"]);
-      if(b.status !== "cancelled") cfgs.push(["completed",t().completeBtn,"b-complete"]);
+      if(eventEnded && b.status !== "cancelled") cfgs.push(["completed",t().completeBtn,"b-complete"]);
       if(b.status !== "pending") cfgs.push(["pending",t().pendingBtn,"b-pend"]);
       if(b.status !== "cancelled") cfgs.push(["cancelled",t().cancelBtn,"b-cancel"]);
     }
@@ -2009,6 +2240,12 @@ document.getElementById("tabUpcoming").addEventListener("click", function(){
 document.getElementById("tabHistory").addEventListener("click", function(){
   adminTab = "history"; if(adminBookings) renderAdmin(adminBookings);
 });
+document.addEventListener("visibilitychange", function(){
+  if(!document.hidden && adminBookings) rerenderAdminPreservingNoteFocus();
+});
+window.addEventListener("focus", function(){
+  if(adminBookings) rerenderAdminPreservingNoteFocus();
+});
 document.getElementById("adminSearch").addEventListener("input", function(e){
   adminSearchQ = e.target.value;
   if(adminBookings) renderAdmin(adminBookings);
@@ -2036,6 +2273,41 @@ document.getElementById("adminGo").addEventListener("click", function(){
   });
 });
 document.getElementById("adminRefresh").addEventListener("click", function(){ loadAdmin(); loadTaken(); });
+
+/* ---- admin: CallMeBot API key (this device) + test WhatsApp ---- */
+function notifyStatus(text, kind){
+  var el = document.getElementById("notifyStatus");
+  if(!el) return;
+  el.textContent = text || "";
+  el.className = "notify-status" + (kind ? " " + kind : "");
+}
+(function initNotifyAdmin(){
+  var input = document.getElementById("callmebotKey");
+  if(!input) return;
+  try{ input.value = localStorage.getItem("bubbleCallMeBotKey") || ""; }catch(e){}
+  if(CALLMEBOT_APIKEY) notifyStatus(t().notifyOnSite, "ok");
+  document.getElementById("callmebotSave").addEventListener("click", function(){
+    var key = input.value.trim();
+    try{
+      if(key) localStorage.setItem("bubbleCallMeBotKey", key);
+      else localStorage.removeItem("bubbleCallMeBotKey");
+    }catch(e){}
+    notifyStatus(key ? t().notifySaved : t().notifyCleared, key ? "ok" : "");
+  });
+  document.getElementById("callmebotTest").addEventListener("click", function(){
+    var key = input.value.trim();
+    if(key){ try{ localStorage.setItem("bubbleCallMeBotKey", key); }catch(e){} }
+    if(!callMeBotKey()){ notifyStatus(t().notifyNoKey, "err"); input.focus(); return; }
+    var btn = this;
+    btn.disabled = true;
+    var p = sendWhatsAppToVera("🫧 Bubble Mania test: WhatsApp booking notifications are working! New booking requests will arrive here.");
+    Promise.resolve(p).then(function(){
+      notifyStatus(t().notifyTestSent, "ok");
+    }).catch(function(){
+      notifyStatus(t().notifyTestFail, "err");
+    }).then(function(){ btn.disabled = false; });
+  });
+})();
 
 /* ---------- share ---------- */
 var SHARE_URL = "https://is.gd/bubblemaniauk";
