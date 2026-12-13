@@ -518,8 +518,8 @@ footer .admin-link{background:none;border:0;color:var(--muted);cursor:pointer;te
           <input id="fEmail" type="email" autocomplete="email" required maxlength="120" placeholder="name@example.com">
           <label for="fPostcode" data-i18n="fPostcode">Event postcode</label>
           <input id="fPostcode" type="text" autocomplete="postal-code" required maxlength="12" autocapitalize="characters" spellcheck="false" data-i18n-ph="postcodePh" placeholder="e.g. PE1 2AB">
-          <label for="fMsg" data-i18n="fMsg">Tell us about your party (optional)</label>
-          <textarea id="fMsg" maxlength="600" data-i18n-ph="fMsgPh" placeholder="Birthday age, venue area, start time, questions…"></textarea>
+          <label for="fMsg" data-i18n="fMsg">Tell us about the party (optional)</label>
+          <textarea id="fMsg" maxlength="600" data-i18n-ph="fMsgPh" placeholder="Birthday age, venue area, questions… Any other info like house number or name, or any other helpful info..."></textarea>
           <button class="btn submit" id="submitBtn" type="submit" data-i18n="submit">Send booking request 🎈</button>
           <div class="msg" id="formMsg" role="status"></div>
         </form>
@@ -747,7 +747,7 @@ lt:{
   noDate:"👈 Pirmiausia kalendoriuje pasirinkite datą",
   fService:"Ko norėtumėte?", optCombo:"✨ Derinys (kelios pramogos)",
   fName:"Jūsų vardas", fPhone:"Telefono numeris",
-  fMsg:"Papasakokite apie šventę (nebūtina)", fMsgPh:"Gimtadienio amžius, vieta, pradžios laikas, klausimai…",
+  fMsg:"Papasakokite apie šventę (nebūtina)", fMsgPh:"Gimtadienio amžius, vieta, klausimai… Kita informacija, pvz. namo numeris ar pavadinimas, ar bet kokia kita naudinga informacija...",
   submit:"Siųsti rezervacijos užklausą 🎈",
   galTitle:"Švenčių akimirkos 📸",
   galLead:"Pramogų skonis. Tikras švenčių nuotraukas ir vaizdo įrašus rasite mūsų Facebook puslapyje!",
@@ -809,7 +809,7 @@ ru:{
   fService:"Что бы вы хотели?", optCombo:"✨ Комбо (несколько развлечений)",
   optBubble:"🫧 Бабл-хаус (Bubble House)", optFoam:"☁️ Пенная вечеринка (Foam Party)", optBouncy:"🏰 Батут (Bouncy Castle)",
   fName:"Ваше имя", namePh:"например, Анна", fPhone:"Номер телефона",
-  fMsg:"Расскажите о празднике (необязательно)", fMsgPh:"Возраст именинника, район, время начала, вопросы…",
+  fMsg:"Расскажите о празднике (необязательно)", fMsgPh:"Возраст именинника, место, вопросы… Любая другая информация, например номер или название дома, или любая другая полезная информация...",
   submit:"Отправить заявку 🎈",
   galTitle:"Моменты праздника 📸",
   galLead:"Вкус веселья. Настоящие фото и видео с праздников — на нашей странице в Facebook!",
@@ -869,7 +869,7 @@ lv:{
   fService:"Ko vēlētos?", optCombo:"✨ Kombinācija (vairākas izklaides)",
   optBubble:"🫧 Burbuļu mājiņa (Bubble House)", optFoam:"☁️ Putu ballīte (Foam Party)", optBouncy:"🏰 Piepūšamā pils (Bouncy Castle)",
   fName:"Jūsu vārds", namePh:"piemēram, Anna", fPhone:"Tālruņa numurs",
-  fMsg:"Pastāstiet par svētkiem (nav obligāti)", fMsgPh:"Dzimšanas dienas vecums, vietas rajons, sākuma laiks, jautājumi…",
+  fMsg:"Pastāstiet par svētkiem (nav obligāti)", fMsgPh:"Dzimšanas dienas vecums, vieta, jautājumi… Cita informācija, piemēram, mājas numurs vai nosaukums, vai jebkura cita noderīga informācija...",
   submit:"Nosūtīt rezervācijas pieprasījumu 🎈",
   galTitle:"Svētku mirkļi 📸",
   galLead:"Jautrības garša. Īstas svētku fotogrāfijas un video — mūsu Facebook lapā!",
@@ -929,7 +929,7 @@ pl:{
   fService:"Co wybierasz?", optCombo:"✨ Zestaw (kilka atrakcji)",
   optBubble:"🫧 Bubble House (dom balonowy)", optFoam:"☁️ Impreza w pianie (Foam Party)", optBouncy:"🏰 Dmuchany zamek (Bouncy Castle)",
   fName:"Twoje imię", namePh:"np. Anna", fPhone:"Numer telefonu",
-  fMsg:"Opowiedz o imprezie (opcjonalnie)", fMsgPh:"Wiek solenizanta, okolica, godzina rozpoczęcia, pytania…",
+  fMsg:"Opowiedz o imprezie (opcjonalnie)", fMsgPh:"Wiek solenizanta, miejsce, pytania… Wszelkie inne informacje, np. numer lub nazwa domu, lub inne pomocne informacje...",
   submit:"Wyślij zapytanie o rezerwację 🎈",
   galTitle:"Chwile z imprez 📸",
   galLead:"Smak zabawy. Prawdziwe zdjęcia i filmy z imprez znajdziesz na naszej stronie na Facebooku!",
@@ -1271,7 +1271,7 @@ var SLOT_STATIC = {
     formHint:"No payment now — this is a request, we confirm with you first.",
     fStart:"🕐 Start time (from)",optStartPick:"Please choose…",
     confirmNote:"ℹ️ This sends a booking request only. Your booking is confirmed only after we contact you and confirm it with you. Between two bookings on the same day we need at least a 2-hour gap.",
-    fMsgPh:"Birthday age, venue area, questions…",
+    fMsgPh:"Birthday age, venue area, questions… Any other info like house number or name, or any other helpful info...",
     a1:"Pick a date and start time and send the request form. The same day can take two or more bookings, with at least a 2-hour gap between them. Your booking is confirmed only after Vera contacts you and confirms it."},
   lt:{lgFree:"Laisva",lgPartly:"Dalinai laisva — dar yra laiko",lgTaken:"Visiškai užimta",
     calHint:"Paspauskite datą. Dalinai laisvomis dienomis dar yra laiko kitai rezervacijai — paspauskite ir pamatysite užimtus laikus bei laisvus tarpus.",
@@ -1279,7 +1279,7 @@ var SLOT_STATIC = {
     formHint:"Mokėti dabar nereikia — tai tik užklausa, pirmiausia patvirtinsime su jumis.",
     fStart:"🕐 Pradžios laikas (nuo)",optStartPick:"Pasirinkite…",
     confirmNote:"ℹ️ Tai tik rezervacijos užklausa. Rezervacija patvirtinama tik tada, kai susisiekiame su jumis ir ją patvirtiname. Tarp dviejų tos pačios dienos rezervacijų būtinas bent 2 val. tarpas.",
-    fMsgPh:"Gimtadienio amžius, vieta, klausimai…",
+    fMsgPh:"Gimtadienio amžius, vieta, klausimai… Kita informacija, pvz. namo numeris ar pavadinimas, ar bet kokia kita naudinga informacija...",
     a1:"Pasirinkite datą ir pradžios laiką ir išsiųskite užklausos formą. Tą pačią dieną galima priimti dvi ar daugiau rezervacijų, tarp jų paliekant bent 2 val. tarpą. Rezervacija patvirtinama tik tada, kai Vera susisiekia su jumis ir ją patvirtina."},
   ru:{lgFree:"Свободно",lgPartly:"Частично свободно — время есть",lgTaken:"Полностью занято",
     calHint:"Нажмите на дату. В частично свободные дни ещё есть время для другого бронирования — нажмите, чтобы увидеть занятое время и свободные промежутки.",
@@ -1287,7 +1287,7 @@ var SLOT_STATIC = {
     formHint:"Платить сейчас не нужно — это заявка, сначала мы всё подтвердим с вами.",
     fStart:"🕐 Время начала (с)",optStartPick:"Выберите…",
     confirmNote:"ℹ️ Это только заявка на бронирование. Бронирование считается подтверждённым только после того, как мы свяжемся с вами и подтвердим его. Между двумя бронированиями в один день нужен перерыв не менее 2 часов.",
-    fMsgPh:"Возраст именинника, место, вопросы…",
+    fMsgPh:"Возраст именинника, место, вопросы… Любая другая информация, например номер или название дома, или любая другая полезная информация...",
     a1:"Выберите дату и время начала и отправьте форму заявки. В один день можно принять два и более бронирований с перерывом не менее 2 часов между ними. Бронирование подтверждено только после того, как Вера свяжется с вами и подтвердит его."},
   lv:{lgFree:"Brīvs",lgPartly:"Daļēji brīvs — laiks vēl ir",lgTaken:"Pilnībā aizņemts",
     calHint:"Pieskarieties datumam. Daļēji brīvās dienās vēl ir laiks citai rezervācijai — pieskarieties, lai redzētu aizņemtos laikus un brīvos pārtraukumus.",
@@ -1295,7 +1295,7 @@ var SLOT_STATIC = {
     formHint:"Tagad maksāt nevajag — šis ir pieprasījums, vispirms visu apstiprināsim ar jums.",
     fStart:"🕐 Sākuma laiks (no)",optStartPick:"Izvēlieties…",
     confirmNote:"ℹ️ Šis ir tikai rezervācijas pieprasījums. Rezervācija ir apstiprināta tikai pēc tam, kad sazināsimies ar jums un to apstiprināsim. Starp divām rezervācijām vienā dienā nepieciešams vismaz 2 stundu pārtraukums.",
-    fMsgPh:"Dzimšanas dienas vecums, vieta, jautājumi…",
+    fMsgPh:"Dzimšanas dienas vecums, vieta, jautājumi… Cita informācija, piemēram, mājas numurs vai nosaukums, vai jebkura cita noderīga informācija...",
     a1:"Izvēlieties datumu un sākuma laiku un nosūtiet pieprasījuma formu. Vienā dienā var pieņemt divas vai vairāk rezervācijas ar vismaz 2 stundu pārtraukumu starp tām. Rezervācija ir apstiprināta tikai pēc tam, kad Vera sazinās ar jums un to apstiprina."},
   pl:{lgFree:"Wolny",lgPartly:"Częściowo wolny — jest jeszcze czas",lgTaken:"Całkowicie zajęty",
     calHint:"Dotknij daty. W częściowo wolne dni jest jeszcze czas na kolejną rezerwację — dotknij, aby zobaczyć zajęte godziny i wolne przerwy.",
@@ -1303,7 +1303,7 @@ var SLOT_STATIC = {
     formHint:"Bez płatności teraz — to zapytanie, najpierw wszystko z Tobą potwierdzimy.",
     fStart:"🕐 Godzina rozpoczęcia (od)",optStartPick:"Wybierz…",
     confirmNote:"ℹ️ To tylko zapytanie o rezerwację. Rezerwacja jest potwierdzona dopiero po tym, jak skontaktujemy się z Tobą i ją potwierdzimy. Między dwiema rezerwacjami tego samego dnia wymagana jest co najmniej 2-godzinna przerwa.",
-    fMsgPh:"Wiek solenizanta, miejsce, pytania…",
+    fMsgPh:"Wiek solenizanta, miejsce, pytania… Wszelkie inne informacje, np. numer lub nazwa domu, lub inne pomocne informacje...",
     a1:"Wybierz datę i godzinę rozpoczęcia i wyślij formularz zapytania. Tego samego dnia można przyjąć dwie lub więcej rezerwacji z co najmniej 2-godzinną przerwą między nimi. Rezerwacja jest potwierdzona dopiero po tym, jak Vera skontaktuje się z Tobą i ją potwierdzi."}
 };
 Object.keys(SLOT_STATIC).forEach(function(l){ if(!I18N[l]) I18N[l]={}; Object.assign(I18N[l], SLOT_STATIC[l]); });
