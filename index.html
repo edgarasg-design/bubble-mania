@@ -394,6 +394,12 @@ footer .admin-link{background:none;border:0;color:var(--muted);cursor:pointer;te
 .admin-logo img{width:100%;height:100%;object-fit:contain}
 .admin-hero-txt h3{font-family:"Baloo 2","Nunito",system-ui,sans-serif;font-size:clamp(1.7rem,6vw,2rem);font-weight:800;line-height:1.05}
 .admin-hero-txt p{margin:6px 0 0;font-weight:600;color:#e0f2fe}
+.admin-lang{display:inline-flex;gap:3px;margin-top:12px;padding:3px;border-radius:999px;
+  background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.45)}
+.admin-lang button{border:0;background:transparent;color:#fff;font-weight:900;font-size:.92rem;
+  padding:7px 18px;border-radius:999px;cursor:pointer;min-height:38px;font-family:inherit}
+.admin-lang button.on{background:#fff;color:#0369a1;box-shadow:0 2px 8px rgba(8,47,80,.28)}
+.admin-lang button:active{transform:scale(.96)}
 .admin-hero-close{position:absolute;top:12px;right:12px;z-index:2;width:44px;height:44px;border:0;border-radius:50%;
   background:rgba(255,255,255,.22);color:#fff;font-size:1.05rem;font-weight:900;cursor:pointer}
 .admin-hero-close:active{transform:scale(.94)}
@@ -862,6 +868,10 @@ footer .admin-link{background:none;border:0;color:var(--muted);cursor:pointer;te
         <div class="admin-hero-txt">
           <h3 data-i18n="adminHubTitle">Bubble Mania admin</h3>
           <p data-i18n="adminHubSub">Bookings, prices, messages and everything else in one place 🫧</p>
+          <div class="admin-lang" role="group" aria-label="Admin language / Admino kalba">
+            <button type="button" data-admin-lang="en" aria-pressed="true">EN</button>
+            <button type="button" data-admin-lang="lt" aria-pressed="false">LT</button>
+          </div>
         </div>
       </div>
     </header>
@@ -974,7 +984,7 @@ footer .admin-link{background:none;border:0;color:var(--muted);cursor:pointer;te
             <div><label for="calcHours" data-i18n="calcHours">Duration (hours)</label>
             <input id="calcHours" type="number" min="0.5" max="12" step="0.5" inputmode="decimal" value="2"></div>
             <div><label for="calcMiles" data-i18n="calcMiles">Distance one way (miles)</label>
-            <input id="calcMiles" type="number" min="0" step="0.5" inputmode="decimal" placeholder="e.g. 8"></div>
+            <input id="calcMiles" type="number" min="0" step="0.5" inputmode="decimal" data-i18n-ph="calcMilesPh" placeholder="e.g. 8"></div>
           </div>
           <div class="tool-chips" id="calcExtrasChips"></div>
           <div class="tool-grid2">
@@ -1063,7 +1073,7 @@ footer .admin-link{background:none;border:0;color:var(--muted);cursor:pointer;te
           <div class="tool-chips" id="socServiceChips"></div>
           <div class="tool-grid2">
             <div><label for="socWhen" id="socWhenLbl" data-i18n="socWhen">When (e.g. this weekend)</label>
-            <input id="socWhen" type="text" maxlength="60" autocomplete="off" placeholder="this weekend"></div>
+            <input id="socWhen" type="text" maxlength="60" autocomplete="off" data-i18n-ph="socWhenPh" placeholder="this weekend"></div>
             <div id="socDiscountWrap" style="display:none"><label for="socDiscount" data-i18n="socDiscount">Discount (%)</label>
             <input id="socDiscount" type="number" min="1" max="90" inputmode="numeric" placeholder="20"></div>
           </div>
@@ -2190,14 +2200,14 @@ var ADMIN_HUB_STATIC = {
     tileNotify:"Pranešimai",tileNotifySub:"El. paštas ir WhatsApp įspėjimai",
     tileLinks:"Nuorodos",tileLinksSub:"Svetainė, Facebook, kontaktai",
     adminTools:"Įrankiai",toolService:"Paslauga",
-    calcHours:"Trukmė (val.)",calcMiles:"Atstumas į vieną pusę (myl.)",calcDiscount:"Nuolaida (%)",
+    calcHours:"Trukmė (val.)",calcMiles:"Atstumas į vieną pusę (myl.)",calcMilesPh:"pvz. 8",calcDiscount:"Nuolaida (%)",
     calcCopyEn:"Kopijuoti kainą (EN)",calcCopyLt:"Kopijuoti kainą (LT)",calcToMessage:"Naudoti žinutėje",
     calcMyPrices:"Mano kainos",
     calcRatesNote:"Kainos lieka užpildytos, kol atidarytas šis puslapis. Išsaugotoms kainoms naudok Bubble Mania hubą.",
     msgType:"Žinutės tipas",msgBooking:"Užsakymas (užpildo vardą, datą, paslaugą)",msgName:"Kliento vardas",
     msgPrice:"Kaina (£)",msgDeposit:"Sumokėtas depozitas (£)",msgCopy:"Kopijuoti žinutę",msgEmail:"El. paštas",
     packNote:"Pažymėjimai lieka, kol atidarytas šis puslapis. Kiekviena paslauga turi savo sąrašą.",
-    socType:"Įrašo tipas",socWhen:"Kada (pvz. šį savaitgalį)",socDiscount:"Nuolaida (%)",socCopy:"Kopijuoti įrašą",
+    socType:"Įrašo tipas",socWhen:"Kada (pvz. šį savaitgalį)",socWhenPh:"šį savaitgalį",socDiscount:"Nuolaida (%)",socCopy:"Kopijuoti įrašą",
     socOpenFb:"Atidaryti Facebook",
     socNote:"Nukopijuok tekstą, įkelk nuotrauką iš galerijos ir įklijuok į Facebook įrašą.",
     moneyNew:"Naujas įrašas",moneyLabel:"Pavadinimas *",moneyLabelPh:"pvz. balionai, 100 vnt.",
@@ -2441,6 +2451,61 @@ document.querySelectorAll("[data-i18n-ph]").forEach(function(el){ enCache["ph:"+
 
 function t(){ return DYN[lang] || DYN.en; }
 var LANGS = ["en","lt","ru","lv","pl"];
+
+/* Admin panel language (EN/LT) — independent of the website language,
+   chosen with the EN | LT switch in the admin header and remembered
+   on this device. Client-facing texts keep their own EN/LT choices
+   (message templates, price copy, social posts, booking confirmation). */
+var adminLang = "en";
+var adminLangChosen = false;
+try{
+  var storedAdminLang = localStorage.getItem("bubbleAdminLang");
+  if(storedAdminLang === "en" || storedAdminLang === "lt"){
+    adminLang = storedAdminLang;
+    adminLangChosen = true;
+  }
+}catch(e){}
+function at(){ return DYN[adminLang] || DYN.en; }
+function applyAdminLang(){
+  document.querySelectorAll("#adminModal [data-i18n]").forEach(function(el){
+    var k = el.getAttribute("data-i18n");
+    el.innerHTML = (I18N[adminLang] && I18N[adminLang][k]) ? I18N[adminLang][k] : (enCache[k]||"");
+  });
+  document.querySelectorAll("#adminModal [data-i18n-ph]").forEach(function(el){
+    var k = el.getAttribute("data-i18n-ph");
+    el.setAttribute("placeholder", (I18N[adminLang] && I18N[adminLang][k]) ? I18N[adminLang][k] : (enCache["ph:"+k]||""));
+  });
+  var srch = document.getElementById("adminSearch");
+  if(srch) srch.setAttribute("placeholder", at().searchPh);
+  document.querySelectorAll("#msgService option").forEach(function(o){
+    if(at().svcPlain && at().svcPlain[o.value]) o.textContent = at().svcPlain[o.value];
+  });
+  var closeBtn = document.querySelector(".admin-hero-close");
+  if(closeBtn) closeBtn.setAttribute("aria-label", (I18N[adminLang] && I18N[adminLang].adminClose) || enCache.adminClose || "Close");
+  document.querySelectorAll("[data-admin-lang]").forEach(function(b){
+    var on = b.getAttribute("data-admin-lang") === adminLang;
+    b.classList.toggle("on", on);
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+  if(typeof adminBookings !== "undefined" && adminBookings) renderAdmin(adminBookings);
+  if(typeof adminGalPhotos !== "undefined" && adminGalPhotos.length) renderAdminGallery();
+  if(typeof renderAdminHolidays === "function") renderAdminHolidays();
+  if(typeof renderVisitStats === "function") renderVisitStats();
+  if(typeof pendingDelete !== "undefined" && pendingDelete && typeof openDeleteConfirm === "function") openDeleteConfirm(pendingDelete, deleteTrigger);
+  if(typeof notifyStatus === "function" && typeof CALLMEBOT_APIKEY !== "undefined" && CALLMEBOT_APIKEY) notifyStatus(at().notifyOnSite, "ok");
+  if(typeof refreshAdminTools === "function") refreshAdminTools();
+}
+function setAdminLang(l){
+  if(l !== "en" && l !== "lt") return;
+  adminLang = l;
+  adminLangChosen = true;
+  try{ localStorage.setItem("bubbleAdminLang", l); }catch(e){}
+  applyAdminLang();
+}
+document.querySelectorAll("[data-admin-lang]").forEach(function(b){
+  b.addEventListener("click", function(){ setAdminLang(b.getAttribute("data-admin-lang")); });
+});
+
 function setLang(l){
   if(LANGS.indexOf(l) < 0) l = "en";
   lang = l;
@@ -2450,26 +2515,20 @@ function setLang(l){
   document.querySelectorAll(".lang button[data-lang]").forEach(function(b){
     b.classList.toggle("on", b.getAttribute("data-lang") === l);
   });
+  /* Admin texts are skipped here — they follow adminLang, not the site. */
   document.querySelectorAll("[data-i18n]").forEach(function(el){
+    if(el.closest && el.closest("#adminModal")) return;
     var k = el.getAttribute("data-i18n");
     el.innerHTML = (I18N[l] && I18N[l][k]) ? I18N[l][k] : (enCache[k]||"");
   });
   document.querySelectorAll("[data-i18n-ph]").forEach(function(el){
+    if(el.closest && el.closest("#adminModal")) return;
     var k = el.getAttribute("data-i18n-ph");
     el.setAttribute("placeholder", (I18N[l] && I18N[l][k]) ? I18N[l][k] : (enCache["ph:"+k]||""));
   });
-  var srch = document.getElementById("adminSearch");
-  if(srch) srch.setAttribute("placeholder", t().searchPh);
   document.getElementById("calPrev").setAttribute("aria-label", t().prevMonth);
   document.getElementById("calNext").setAttribute("aria-label", t().nextMonth);
   renderCal(); updateSelBox(); renderDayInfo(); updateTimeSummary(); updateShareLinks(); updateLightboxLabels();
-  if(typeof adminBookings !== "undefined" && adminBookings) renderAdmin(adminBookings);
-  if(typeof adminGalPhotos !== "undefined" && adminGalPhotos.length) renderAdminGallery();
-  if(typeof renderAdminHolidays === "function") renderAdminHolidays();
-  if(typeof renderVisitStats === "function") renderVisitStats();
-  if(typeof pendingDelete !== "undefined" && pendingDelete && typeof openDeleteConfirm === "function") openDeleteConfirm(pendingDelete, deleteTrigger);
-  if(typeof notifyStatus === "function" && typeof CALLMEBOT_APIKEY !== "undefined" && CALLMEBOT_APIKEY) notifyStatus(t().notifyOnSite, "ok");
-  if(typeof refreshAdminTools === "function") refreshAdminTools();
 }
 document.querySelectorAll(".lang button[data-lang]").forEach(function(b){
   b.addEventListener("click", function(){ setLang(b.getAttribute("data-lang")); });
@@ -2507,10 +2566,11 @@ var GAP_MIN = 120; /* minimum 2h between two bookings on the same day */
 
 function pad(n){ return (n<10?"0":"")+n; }
 function dstr(y,m,d){ return y+"-"+pad(m+1)+"-"+pad(d); }
-function fmtDate(ds){
+function fmtDate(ds, forLang){
+  var dict = forLang ? (DYN[forLang] || DYN.en) : t();
   var p = ds.split("-"); var d = new Date(+p[0], +p[1]-1, +p[2]);
-  var months = t().monthsGen || t().months;
-  return t().weekdays[d.getDay()] + ", " + (+p[2]) + (t().daySuffix||"") + " " + months[+p[1]-1] + " " + p[0];
+  var months = dict.monthsGen || dict.months;
+  return dict.weekdays[d.getDay()] + ", " + (+p[2]) + (dict.daySuffix||"") + " " + months[+p[1]-1] + " " + p[0];
 }
 function fmtMin(m){
   m = ((Math.round(m) % 1440) + 1440) % 1440;
@@ -3057,14 +3117,14 @@ var deleteTrigger = null;
 function openDeleteConfirm(b, trigger){
   pendingDelete = b;
   deleteTrigger = trigger || null;
-  document.getElementById("deleteTitle").textContent = t().deleteTitle;
-  document.getElementById("deleteWarnText").textContent = String(t().deleteWarn || "")
+  document.getElementById("deleteTitle").textContent = at().deleteTitle;
+  document.getElementById("deleteWarnText").textContent = String(at().deleteWarn || "")
     .replace("{name}", b.name || "")
-    .replace("{date}", fmtDate(String(b.booking_date || "").slice(0,10)));
+    .replace("{date}", fmtDate(String(b.booking_date || "").slice(0,10), adminLang));
   var cancelBtn = document.getElementById("deleteCancel");
   var confirmBtn = document.getElementById("deleteConfirm");
-  cancelBtn.textContent = t().deleteCancelBtn;
-  confirmBtn.textContent = t().deleteConfirmBtn;
+  cancelBtn.textContent = at().deleteCancelBtn;
+  confirmBtn.textContent = at().deleteConfirmBtn;
   cancelBtn.disabled = false;
   confirmBtn.disabled = false;
   document.getElementById("deleteModal").classList.add("open");
@@ -3093,7 +3153,7 @@ document.getElementById("deleteConfirm").addEventListener("click", function(){
   var confirmBtn = document.getElementById("deleteConfirm");
   cancelBtn.disabled = true;
   confirmBtn.disabled = true;
-  confirmBtn.textContent = t().deletingBtn;
+  confirmBtn.textContent = at().deletingBtn;
   if(deleteTrigger) deleteTrigger.disabled = true;
   rpc("bubble_admin_delete_booking", { p_code: adminCode, p_id: b.id })
     .then(function(res){
@@ -3101,9 +3161,9 @@ document.getElementById("deleteConfirm").addEventListener("click", function(){
       if(res && (res.ok === false || res.error)){
         cancelBtn.disabled = false;
         confirmBtn.disabled = false;
-        confirmBtn.textContent = t().deleteConfirmBtn;
+        confirmBtn.textContent = at().deleteConfirmBtn;
         if(deleteTrigger) deleteTrigger.disabled = false;
-        showToast(t().deleteFail, true);
+        showToast(at().deleteFail, true);
         return;
       }
       /* Gone for good: drop it from the list (and any note draft),
@@ -3115,23 +3175,23 @@ document.getElementById("deleteConfirm").addEventListener("click", function(){
       deleteTrigger = null;
       if(adminBookings) renderAdmin(adminBookings);
       loadTaken();
-      showToast(t().deletedToast, false);
+      showToast(at().deletedToast, false);
     })
     .catch(function(err){
       deleteInFlight = false;
       cancelBtn.disabled = false;
       confirmBtn.disabled = false;
-      confirmBtn.textContent = t().deleteConfirmBtn;
+      confirmBtn.textContent = at().deleteConfirmBtn;
       if(deleteTrigger) deleteTrigger.disabled = false;
       var detail = (err && (err.detail || err.message)) || "";
-      showToast(t().deleteFail + (detail ? " (" + detail + ")" : ""), true);
+      showToast(at().deleteFail + (detail ? " (" + detail + ")" : ""), true);
     });
 });
 
 /* ---- client confirmation message (email / WhatsApp / SMS) ---- */
-function bookingTimeText(b){
+function bookingTimeText(b, dict){
   var st = numOrNull(b.start_min), en = numOrNull(b.end_min);
-  if(b.duration === "full-day") return t().fullDayLbl;
+  if(b.duration === "full-day") return (dict || at()).fullDayLbl;
   if(st !== null){
     if(en === null){ var dm = durMinutes(b.duration); en = st + (dm || 60); }
     return fmtMin(st) + "–" + fmtMin(en);
@@ -3146,7 +3206,7 @@ function confirmationParts(b){
     return String(tpl || "")
       .replace("{name}", b.name || "")
       .replace("{date}", dateTxt)
-      .replace("{time}", bookingTimeText(b) || "—")
+      .replace("{time}", bookingTimeText(b, t()) || "—")
       .replace("{service}", svc)
       .replace("{duration}", dur);
   }
@@ -3180,10 +3240,10 @@ function openConfirmationEmail(b){
 }
 function showConfirmToast(b){
   var el = document.getElementById("toast");
-  var html = esc(t().confirmToast) + "<br>" +
-    '<a href="' + esc(confirmationWaUrl(b)) + '" target="_blank" rel="noopener">' + esc(t().waBtn) + "</a>" +
-    '<a href="' + esc(confirmationSmsUrl(b)) + '">' + esc(t().smsBtn) + "</a>";
-  if(b.email) html += '<a href="' + esc(confirmationMailto(b)) + '">' + esc(t().emailBtn) + "</a>";
+  var html = esc(at().confirmToast) + "<br>" +
+    '<a href="' + esc(confirmationWaUrl(b)) + '" target="_blank" rel="noopener">' + esc(at().waBtn) + "</a>" +
+    '<a href="' + esc(confirmationSmsUrl(b)) + '">' + esc(at().smsBtn) + "</a>";
+  if(b.email) html += '<a href="' + esc(confirmationMailto(b)) + '">' + esc(at().emailBtn) + "</a>";
   el.innerHTML = html;
   el.className = "toast show actions";
   if(toastTimer) clearTimeout(toastTimer);
@@ -3196,7 +3256,7 @@ function fmtCreated(b){
   var d = new Date(raw);
   if(isNaN(d.getTime())) return String(raw).slice(0,10);
   var ds = d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate());
-  return fmtDate(ds) + ", " + pad(d.getHours()) + ":" + pad(d.getMinutes());
+  return fmtDate(ds, adminLang) + ", " + pad(d.getHours()) + ":" + pad(d.getMinutes());
 }
 
 /* Booked end as a timestamp: booking_date + end_min (local time).
@@ -3294,9 +3354,9 @@ function matchesSearch(b){
 function renderStats(bookings){
   var c = { total: bookings.length, pending:0, confirmed:0, completed:0, cancelled:0 };
   bookings.forEach(function(b){ if(c[b.status] != null) c[b.status]++; });
-  var defs = [["s-total",c.total,t().statTotal],["s-pending",c.pending,t().statPending],
-    ["s-confirmed",c.confirmed,t().statConfirmed],["s-completed",c.completed,t().statCompleted],
-    ["s-cancelled",c.cancelled,t().statCancelled]];
+  var defs = [["s-total",c.total,at().statTotal],["s-pending",c.pending,at().statPending],
+    ["s-confirmed",c.confirmed,at().statConfirmed],["s-completed",c.completed,at().statCompleted],
+    ["s-cancelled",c.cancelled,at().statCancelled]];
   document.getElementById("adminStats").innerHTML = defs.map(function(d){
     return '<div class="stat ' + d[0] + '"><b>' + d[1] + '</b><span>' + esc(d[2]) + '</span></div>';
   }).join("");
@@ -3310,8 +3370,8 @@ function renderAdmin(bookings){
   var parts = splitBookings(filtered);
   var tabU = document.getElementById("tabUpcoming");
   var tabH = document.getElementById("tabHistory");
-  tabU.innerHTML = esc(t().tabUpcoming) + '<span class="cnt">' + parts.upcoming.length + '</span>';
-  tabH.innerHTML = esc(t().tabHistory) + '<span class="cnt">' + parts.history.length + '</span>';
+  tabU.innerHTML = esc(at().tabUpcoming) + '<span class="cnt">' + parts.upcoming.length + '</span>';
+  tabH.innerHTML = esc(at().tabHistory) + '<span class="cnt">' + parts.history.length + '</span>';
   tabU.classList.toggle("on", adminTab === "upcoming");
   tabH.classList.toggle("on", adminTab === "history");
   tabU.setAttribute("aria-selected", adminTab === "upcoming" ? "true" : "false");
@@ -3323,7 +3383,7 @@ function renderAdmin(bookings){
     var nComp = parts.history.filter(function(b){ return b.status === "completed"; }).length;
     var nCanc = parts.history.filter(function(b){ return b.status === "cancelled"; }).length;
     chipsBox.innerHTML = "";
-    [["all",t().filterAll,parts.history.length],["completed",t().filterCompleted,nComp],["cancelled",t().filterCancelled,nCanc]].forEach(function(cfg){
+    [["all",at().filterAll,parts.history.length],["completed",at().filterCompleted,nComp],["cancelled",at().filterCancelled,nCanc]].forEach(function(cfg){
       var chip = document.createElement("button");
       chip.type = "button";
       chip.className = historyFilter === cfg[0] ? "on" : "";
@@ -3338,11 +3398,11 @@ function renderAdmin(bookings){
     : parts.history.filter(function(b){ return historyFilter === "all" || b.status === historyFilter; });
   var box = document.getElementById("adminItems");
   if(!list.length){
-    var emptyTxt = adminSearchQ.trim() ? t().noResults
-      : adminTab === "upcoming" ? t().noUpcoming
-      : historyFilter === "completed" ? t().noCompleted
-      : historyFilter === "cancelled" ? t().noCancelled
-      : t().noHistory;
+    var emptyTxt = adminSearchQ.trim() ? at().noResults
+      : adminTab === "upcoming" ? at().noUpcoming
+      : historyFilter === "completed" ? at().noCompleted
+      : historyFilter === "cancelled" ? at().noCancelled
+      : at().noHistory;
     box.innerHTML = "<p style='margin-top:16px'>" + esc(emptyTxt) + "</p>";
     return;
   }
@@ -3350,29 +3410,29 @@ function renderAdmin(bookings){
   list.forEach(function(b){
     var div = document.createElement("div");
     div.className = "bk" + (adminTab === "history" ? " history" : "");
-    var svc = (t().services[b.service] || b.service || "");
-    var dur = b.duration ? ((t().durations && t().durations[b.duration]) || b.duration) : "";
+    var svc = (at().services[b.service] || b.service || "");
+    var dur = b.duration ? ((at().durations && at().durations[b.duration]) || b.duration) : "";
     var bStart = numOrNull(b.start_min), bEnd = numOrNull(b.end_min);
     if(bStart !== null && bEnd === null){ var bDm = durMinutes(b.duration); bEnd = bStart + (bDm || 60); }
     var timeLine = "";
-    if(b.duration === "full-day") timeLine = t().adminTimeLbl + t().fullDayLbl;
-    else if(bStart !== null) timeLine = t().adminTimeLbl + fmtMin(bStart) + "–" + fmtMin(bEnd) + (dur ? " · " + dur : "");
-    else if(dur) timeLine = t().durationLbl + dur;
+    if(b.duration === "full-day") timeLine = at().adminTimeLbl + at().fullDayLbl;
+    else if(bStart !== null) timeLine = at().adminTimeLbl + fmtMin(bStart) + "–" + fmtMin(bEnd) + (dur ? " · " + dur : "");
+    else if(dur) timeLine = at().durationLbl + dur;
     var created = fmtCreated(b);
     div.innerHTML =
-      '<div class="bk-top"><strong>' + esc(fmtDate(String(b.booking_date).slice(0,10))) + '</strong>' +
-      '<span class="st ' + esc(b.status) + '">' + esc(t().status[b.status] || b.status) + '</span></div>' +
+      '<div class="bk-top"><strong>' + esc(fmtDate(String(b.booking_date).slice(0,10), adminLang)) + '</strong>' +
+      '<span class="st ' + esc(b.status) + '">' + esc(at().status[b.status] || b.status) + '</span></div>' +
       '<p>' + esc(svc) + '</p>' +
       (timeLine ? '<p><strong>' + esc(timeLine) + '</strong></p>' : '') +
       '<p><strong>' + esc(b.name) + '</strong> · <a href="tel:' + esc(String(b.phone||"").replace(/\s/g,"")) + '">' + esc(b.phone) + '</a></p>' +
       (b.email ? '<p>📧 <a href="mailto:' + esc(b.email) + '">' + esc(b.email) + '</a></p>' : '') +
-      (b.postcode ? '<p><strong>' + esc(t().postcodeLbl + b.postcode) + '</strong></p>' : '') +
+      (b.postcode ? '<p><strong>' + esc(at().postcodeLbl + b.postcode) + '</strong></p>' : '') +
       (b.message ? '<p>' + esc(b.message) + '</p>' : '') +
-      (created ? '<p class="created">' + esc(t().createdOn + created) + '</p>' : '');
+      (created ? '<p class="created">' + esc(at().createdOn + created) + '</p>' : '');
     var actions = document.createElement("div"); actions.className = "bk-actions";
     var cfgs;
     if(b.status === "completed"){
-      cfgs = [["confirmed",t().restoreBtn,"b-restore"]];
+      cfgs = [["confirmed",at().restoreBtn,"b-restore"]];
     } else {
       /* "Accept booking" is the main action for a pending booking.
          A confirmed booking also shows "Mark completed" while it is
@@ -3383,27 +3443,27 @@ function renderAdmin(bookings){
       var endTime = bookingEndTime(b);
       var eventEnded = endTime !== null && endTime <= Date.now();
       cfgs = [];
-      if(b.status !== "confirmed") cfgs.push(["confirmed",t().confirmBtn,"b-confirm"]);
-      if(b.status === "confirmed") cfgs.push(["completed",t().completeBtn,"b-complete" + (eventEnded ? "" : " b-complete-locked"), !eventEnded]);
-      else if(adminTab === "history" && eventEnded && b.status !== "cancelled") cfgs.push(["completed",t().completeBtn,"b-complete"]);
-      if(b.status !== "pending") cfgs.push(["pending",t().pendingBtn,"b-pend"]);
-      if(b.status !== "cancelled") cfgs.push(["cancelled",t().cancelBtn,"b-cancel"]);
+      if(b.status !== "confirmed") cfgs.push(["confirmed",at().confirmBtn,"b-confirm"]);
+      if(b.status === "confirmed") cfgs.push(["completed",at().completeBtn,"b-complete" + (eventEnded ? "" : " b-complete-locked"), !eventEnded]);
+      else if(adminTab === "history" && eventEnded && b.status !== "cancelled") cfgs.push(["completed",at().completeBtn,"b-complete"]);
+      if(b.status !== "pending") cfgs.push(["pending",at().pendingBtn,"b-pend"]);
+      if(b.status !== "cancelled") cfgs.push(["cancelled",at().cancelBtn,"b-cancel"]);
     }
     cfgs.forEach(function(cfg){
       var btn = document.createElement("button");
       btn.type = "button"; btn.className = cfg[2]; btn.textContent = cfg[1];
-      if(cfg[3]){ btn.setAttribute("aria-disabled","true"); btn.title = t().notEndedToast; }
+      if(cfg[3]){ btn.setAttribute("aria-disabled","true"); btn.title = at().notEndedToast; }
       btn.addEventListener("click", function(){
         if(cfg[0] === "completed"){
           var endNow = bookingEndTime(b);
-          if(endNow === null || endNow > Date.now()){ showToast(t().notEndedToast, true); return; }
+          if(endNow === null || endNow > Date.now()){ showToast(at().notEndedToast, true); return; }
         }
         btn.disabled = true;
         var wasCompleted = b.status === "completed";
         var prevStatus = b.status;
         rpc("bubble_admin_set_status", { p_code: adminCode, p_id: b.id, p_status: cfg[0] })
           .then(function(res){
-            if(res && res.ok === false){ btn.disabled = false; showToast(t().connFail, true); return; }
+            if(res && res.ok === false){ btn.disabled = false; showToast(at().connFail, true); return; }
             if(cfg[0] === "completed"){
               /* Move it to History straight away and show it there,
                  then confirm with a toast; loadAdmin() below refreshes
@@ -3411,25 +3471,25 @@ function renderAdmin(bookings){
               b.status = "completed";
               adminTab = "history"; historyFilter = "all";
               if(adminBookings) renderAdmin(adminBookings);
-              showToast(t().completedToast, false);
+              showToast(at().completedToast, false);
             }
-            else if(wasCompleted && cfg[0] === "confirmed") showToast(t().restoredToast, false);
+            else if(wasCompleted && cfg[0] === "confirmed") showToast(at().restoredToast, false);
             else if(cfg[0] === "confirmed" && prevStatus !== "confirmed"){
               showConfirmToast(b);
               if(b.email) setTimeout(function(){ openConfirmationEmail(b); }, 400);
             }
             loadAdmin(); loadTaken();
           })
-          .catch(function(){ btn.disabled = false; showToast(t().connFail, true); });
+          .catch(function(){ btn.disabled = false; showToast(at().connFail, true); });
       });
       actions.appendChild(btn);
     });
     /* prefilled confirmation links for the client */
     var linkCfgs = [
-      [t().waBtn, confirmationWaUrl(b), "b-wa", "_blank"],
-      [t().smsBtn, confirmationSmsUrl(b), "b-sms", ""]
+      [at().waBtn, confirmationWaUrl(b), "b-wa", "_blank"],
+      [at().smsBtn, confirmationSmsUrl(b), "b-sms", ""]
     ];
-    if(b.email) linkCfgs.push([t().emailBtn, confirmationMailto(b), "b-email", ""]);
+    if(b.email) linkCfgs.push([at().emailBtn, confirmationMailto(b), "b-email", ""]);
     linkCfgs.forEach(function(cfg){
       var a = document.createElement("a");
       a.className = cfg[2]; a.textContent = cfg[0]; a.href = cfg[1];
@@ -3440,7 +3500,7 @@ function renderAdmin(bookings){
     var delBtn = document.createElement("button");
     delBtn.type = "button";
     delBtn.className = "b-delete";
-    delBtn.textContent = t().deleteBtn;
+    delBtn.textContent = at().deleteBtn;
     delBtn.addEventListener("click", function(){ openDeleteConfirm(b, delBtn); });
     actions.appendChild(delBtn);
     div.appendChild(actions);
@@ -3448,36 +3508,36 @@ function renderAdmin(bookings){
     /* private admin-only note */
     var noteBox = document.createElement("div"); noteBox.className = "note-box";
     var lbl = document.createElement("label");
-    lbl.textContent = t().noteLbl;
+    lbl.textContent = at().noteLbl;
     var ta = document.createElement("textarea");
     ta.maxLength = 1000;
-    ta.placeholder = t().notePh;
+    ta.placeholder = at().notePh;
     ta.value = (noteDrafts[b.id] != null) ? noteDrafts[b.id] : (b.admin_note || "");
     lbl.htmlFor = ta.id = "note-" + b.id;
     ta.addEventListener("input", function(){ noteDrafts[b.id] = ta.value; state.textContent = ""; });
     var noteRow = document.createElement("div"); noteRow.className = "note-row";
     var saveBtn = document.createElement("button");
-    saveBtn.type = "button"; saveBtn.className = "note-save"; saveBtn.textContent = t().noteSave;
+    saveBtn.type = "button"; saveBtn.className = "note-save"; saveBtn.textContent = at().noteSave;
     var state = document.createElement("span"); state.className = "note-state";
     saveBtn.addEventListener("click", function(){
       var note = ta.value;
-      saveBtn.disabled = true; saveBtn.textContent = t().noteSaving;
+      saveBtn.disabled = true; saveBtn.textContent = at().noteSaving;
       rpc("bubble_admin_set_note", { p_code: adminCode, p_id: b.id, p_note: note })
         .then(function(res){
-          saveBtn.disabled = false; saveBtn.textContent = t().noteSave;
+          saveBtn.disabled = false; saveBtn.textContent = at().noteSave;
           if(res && res.ok){
             b.admin_note = note;
             delete noteDrafts[b.id];
-            state.textContent = t().noteSaved;
-            showToast(t().noteSaved, false);
+            state.textContent = at().noteSaved;
+            showToast(at().noteSaved, false);
           } else {
             state.textContent = "";
-            showToast(t().noteFail, true);
+            showToast(at().noteFail, true);
           }
         })
         .catch(function(){
-          saveBtn.disabled = false; saveBtn.textContent = t().noteSave;
-          showToast(t().noteFail, true);
+          saveBtn.disabled = false; saveBtn.textContent = at().noteSave;
+          showToast(at().noteFail, true);
         });
     });
     noteRow.appendChild(saveBtn);
@@ -3526,9 +3586,9 @@ document.getElementById("adminGo").addEventListener("click", function(){
   var m = document.getElementById("adminMsg");
   m.className = "msg"; m.textContent = "";
   loadAdmin().then(function(ok){
-    if(!ok){ m.className = "msg err"; m.textContent = t().wrongCode; }
+    if(!ok){ m.className = "msg err"; m.textContent = at().wrongCode; }
   }).catch(function(){
-    m.className = "msg err"; m.textContent = t().connFail;
+    m.className = "msg err"; m.textContent = at().connFail;
   });
 });
 document.getElementById("adminRefresh").addEventListener("click", function(){ loadAdmin(); loadTaken(); loadBlocked(); });
@@ -3563,21 +3623,21 @@ function setVisitsStatus(key){
   var el = document.getElementById("visitsStatus");
   if(!el) return;
   if(!key){ el.textContent = ""; el.className = "visits-status"; return; }
-  el.textContent = t()[key] || "";
+  el.textContent = at()[key] || "";
   el.className = "visits-status show" + (key === "visitsFail" ? " err" : "");
 }
 function renderVisitStats(){
   var grid = document.getElementById("visitsGrid");
   if(!grid) return;
-  var periods = [["today","v-today",t().visitToday],["week","v-week",t().visitWeek],
-    ["month","v-month",t().visitMonth],["year","v-year",t().visitYear]];
+  var periods = [["today","v-today",at().visitToday],["week","v-week",at().visitWeek],
+    ["month","v-month",at().visitMonth],["year","v-year",at().visitYear]];
   grid.innerHTML = periods.map(function(cfg){
     var d = visitStatsData && visitStatsData[cfg[0]];
-    var visits = d ? Number(d.visits || 0).toLocaleString(lang) : "–";
-    var visitors = d ? Number(d.visitors || 0).toLocaleString(lang) : "–";
+    var visits = d ? Number(d.visits || 0).toLocaleString(adminLang) : "–";
+    var visitors = d ? Number(d.visitors || 0).toLocaleString(adminLang) : "–";
     return '<div class="visit-card ' + cfg[1] + '"><span class="visit-period">' + esc(cfg[2]) + '</span>' +
-      '<b>' + visits + '</b><span class="visit-lbl">' + esc(t().visitsLbl) + '</span>' +
-      '<span class="visit-unique">👥 ' + visitors + ' ' + esc(t().visitorsLbl) + '</span></div>';
+      '<b>' + visits + '</b><span class="visit-lbl">' + esc(at().visitsLbl) + '</span>' +
+      '<span class="visit-unique">👥 ' + visitors + ' ' + esc(at().visitorsLbl) + '</span></div>';
   }).join("");
   if(visitsStatusKey) setVisitsStatus(visitsStatusKey);
   if(typeof updateAdminBadges === "function") updateAdminBadges();
@@ -3609,7 +3669,7 @@ function renderHolStatus(){
   var st = holStatusState;
   if(!st && blockedLoadFailed) st = { key: "holLoadFail", kind: "err" };
   if(!st){ el.textContent = ""; el.className = "hol-status"; return; }
-  el.textContent = t()[st.key] || "";
+  el.textContent = at()[st.key] || "";
   el.className = "hol-status show" + (st.kind ? " " + st.kind : "");
 }
 function todayStr(){ return dstr(today.getFullYear(), today.getMonth(), today.getDate()); }
@@ -3650,7 +3710,7 @@ function renderAdminHolidays(){
     div.className = "hol-item";
     var left = document.createElement("div");
     var title = document.createElement("b");
-    title.textContent = "🏖️ " + (r.from === r.to ? fmtDate(r.from) : fmtDate(r.from) + " – " + fmtDate(r.to));
+    title.textContent = "🏖️ " + (r.from === r.to ? fmtDate(r.from, adminLang) : fmtDate(r.from, adminLang) + " – " + fmtDate(r.to, adminLang));
     left.appendChild(title);
     if(r.reason){
       var rs = document.createElement("span");
@@ -3661,10 +3721,10 @@ function renderAdminHolidays(){
     var btn = document.createElement("button");
     btn.type = "button";
     btn.className = "hol-remove";
-    btn.textContent = t().holRemove;
+    btn.textContent = at().holRemove;
     btn.addEventListener("click", function(){
       btn.disabled = true;
-      btn.textContent = t().holRemoving;
+      btn.textContent = at().holRemoving;
       rpc("bubble_admin_unblock_dates", { p_code: adminCode, p_from: r.from, p_to: r.to })
         .then(function(res){
           if(res && res.ok === false) throw new Error("unblock failed");
@@ -3672,13 +3732,13 @@ function renderAdminHolidays(){
         })
         .then(function(){
           setHolStatus("holRemoved", "ok");
-          showToast(t().holRemoved, false);
+          showToast(at().holRemoved, false);
         })
         .catch(function(){
           btn.disabled = false;
-          btn.textContent = t().holRemove;
+          btn.textContent = at().holRemove;
           setHolStatus("holRemoveFail", "err");
-          showToast(t().holRemoveFail, true);
+          showToast(at().holRemoveFail, true);
         });
     });
     div.appendChild(left);
@@ -3709,7 +3769,7 @@ function renderAdminHolidays(){
     var reason = reasonEl ? reasonEl.value.trim() : "";
     var orig = addBtn.textContent;
     addBtn.disabled = true;
-    addBtn.textContent = t().holAdding;
+    addBtn.textContent = at().holAdding;
     rpc("bubble_admin_block_dates", { p_code: adminCode, p_from: from, p_to: to, p_reason: reason })
       .then(function(res){
         if(res && res.ok === false) throw new Error("block failed");
@@ -3717,16 +3777,16 @@ function renderAdminHolidays(){
       })
       .then(function(){
         addBtn.disabled = false;
-        addBtn.textContent = (I18N[lang] && I18N[lang].holAdd) || orig;
+        addBtn.textContent = (I18N[adminLang] && I18N[adminLang].holAdd) || orig;
         if(reasonEl) reasonEl.value = "";
         setHolStatus("holAdded", "ok");
-        showToast(t().holAdded, false);
+        showToast(at().holAdded, false);
       })
       .catch(function(){
         addBtn.disabled = false;
-        addBtn.textContent = (I18N[lang] && I18N[lang].holAdd) || orig;
+        addBtn.textContent = (I18N[adminLang] && I18N[adminLang].holAdd) || orig;
         setHolStatus("holAddFail", "err");
-        showToast(t().holAddFail, true);
+        showToast(at().holAddFail, true);
       });
   });
 })();
@@ -3742,26 +3802,26 @@ function notifyStatus(text, kind){
   var input = document.getElementById("callmebotKey");
   if(!input) return;
   try{ input.value = localStorage.getItem("bubbleCallMeBotKey") || ""; }catch(e){}
-  if(CALLMEBOT_APIKEY) notifyStatus(t().notifyOnSite, "ok");
+  if(CALLMEBOT_APIKEY) notifyStatus(at().notifyOnSite, "ok");
   document.getElementById("callmebotSave").addEventListener("click", function(){
     var key = input.value.trim();
     try{
       if(key) localStorage.setItem("bubbleCallMeBotKey", key);
       else localStorage.removeItem("bubbleCallMeBotKey");
     }catch(e){}
-    notifyStatus(key ? t().notifySaved : t().notifyCleared, key ? "ok" : "");
+    notifyStatus(key ? at().notifySaved : at().notifyCleared, key ? "ok" : "");
   });
   document.getElementById("callmebotTest").addEventListener("click", function(){
     var key = input.value.trim();
     if(key){ try{ localStorage.setItem("bubbleCallMeBotKey", key); }catch(e){} }
-    if(!callMeBotKey()){ notifyStatus(t().notifyNoKey, "err"); input.focus(); return; }
+    if(!callMeBotKey()){ notifyStatus(at().notifyNoKey, "err"); input.focus(); return; }
     var btn = this;
     btn.disabled = true;
     var p = sendWhatsAppToVera("🫧 Bubble Mania test: WhatsApp booking notifications are working! New booking requests will arrive here.");
     Promise.resolve(p).then(function(){
-      notifyStatus(t().notifyTestSent, "ok");
+      notifyStatus(at().notifyTestSent, "ok");
     }).catch(function(){
-      notifyStatus(t().notifyTestFail, "err");
+      notifyStatus(at().notifyTestFail, "err");
     }).then(function(){ btn.disabled = false; });
   });
 })();
@@ -3911,16 +3971,16 @@ function renderAdminGallery(){
     var del = document.createElement("button");
     del.className = "admin-gal-del";
     del.type = "button";
-    del.textContent = t().galDelete || "🗑 Delete";
+    del.textContent = at().galDelete || "🗑 Delete";
     del.addEventListener("click", function(){
       del.disabled = true;
       rpc("bubble_gallery_delete", { p_code: adminCode, p_id: ph.id }).then(function(res){
         if(res && res.ok === false) throw new Error("delete failed");
-        showToast(t().galDeleted, false);
+        showToast(at().galDeleted, false);
         loadAdminGallery(); loadPublicGallery();
       }).catch(function(){
         del.disabled = false;
-        showToast(t().galDeleteFail, true);
+        showToast(at().galDeleteFail, true);
       });
     });
     div.appendChild(img); div.appendChild(del);
@@ -4012,7 +4072,7 @@ document.getElementById("galFiles").addEventListener("change", function(e){
   e.target.value = "";
   if(!files.length) return;
   var caption = document.getElementById("galCaption").value.trim();
-  showToast(t().galUploading, false);
+  showToast(at().galUploading, false);
   var ok = 0, failed = 0;
   var chain = Promise.resolve();
   files.forEach(function(file){
@@ -4026,8 +4086,8 @@ document.getElementById("galFiles").addEventListener("change", function(e){
     });
   });
   chain.then(function(){
-    if(ok) showToast(t().galUploaded, false);
-    if(failed) showToast(t().galUploadFail, true);
+    if(ok) showToast(at().galUploaded, false);
+    if(failed) showToast(at().galUploadFail, true);
     document.getElementById("galCaption").value = "";
     loadAdminGallery(); loadPublicGallery();
   });
@@ -4044,7 +4104,7 @@ function toolService(id){
   for(var i=0;i<TOOL_SERVICES.length;i++) if(TOOL_SERVICES[i].id===id) return TOOL_SERVICES[i];
   return TOOL_SERVICES[0];
 }
-function toolSvcName(id){ return (t().svcPlain && t().svcPlain[id]) || toolService(id).quoteEn; }
+function toolSvcName(id){ return (at().svcPlain && at().svcPlain[id]) || toolService(id).quoteEn; }
 function toolNum(v){
   var n = parseFloat(String(v==null?"":v).replace(",","."));
   return (isFinite(n) && n>0) ? n : 0;
@@ -4057,7 +4117,7 @@ function toolFill(tpl, vals){
   return String(tpl||"").replace(/\{(\w+)\}/g, function(m,k){ return vals[k]!=null ? vals[k] : m; });
 }
 function toolCopy(text){
-  function done(ok){ showToast(ok ? t().copiedToast : t().copyFailToast, !ok); }
+  function done(ok){ showToast(ok ? at().copiedToast : at().copyFailToast, !ok); }
   function fallback(){
     var ta = document.createElement("textarea");
     ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
@@ -4110,14 +4170,14 @@ function setTileBadge(id, text){
 function updateAdminBadges(){
   var pending = 0;
   if(adminBookings) adminBookings.forEach(function(b){ if(isActiveBooking(b, Date.now()) && b.status==="pending") pending++; });
-  setTileBadge("badgeBookings", pending ? toolFill(t().pendingBadge, {n:pending}) : "");
+  setTileBadge("badgeBookings", pending ? toolFill(at().pendingBadge, {n:pending}) : "");
   setTileBadge("badgeGallery", (typeof adminGalPhotos!=="undefined" && adminGalPhotos.length)
-    ? toolFill(t().photosBadge, {n:adminGalPhotos.length}) : "");
+    ? toolFill(at().photosBadge, {n:adminGalPhotos.length}) : "");
   var hol = (typeof blockedRanges==="function" && blockedLoaded) ? blockedRanges().length : 0;
-  setTileBadge("badgeHolidays", hol ? toolFill(t().holidaysBadge, {n:hol}) : "");
+  setTileBadge("badgeHolidays", hol ? toolFill(at().holidaysBadge, {n:hol}) : "");
   var visitsToday = (typeof visitStatsData!=="undefined" && visitStatsData && visitStatsData.today)
     ? Number(visitStatsData.today.visits||0) : 0;
-  setTileBadge("badgeVisits", visitsToday ? toolFill(t().visitsBadge, {n:visitsToday}) : "");
+  setTileBadge("badgeVisits", visitsToday ? toolFill(at().visitsBadge, {n:visitsToday}) : "");
 }
 function renderAdminNext(){
   var btn = document.getElementById("adminNext");
@@ -4140,21 +4200,21 @@ function renderAdminNext(){
   if(next){
     var pills = document.createElement("span"); pills.className = "next-pills";
     var p1 = document.createElement("span"); p1.className = "next-pill";
-    p1.textContent = t().nextBooking;
+    p1.textContent = at().nextBooking;
     var p2 = document.createElement("span"); p2.className = "next-pill st-" + next.status;
-    p2.textContent = t().status[next.status] || next.status;
+    p2.textContent = at().status[next.status] || next.status;
     pills.appendChild(p1); pills.appendChild(p2);
     var title = document.createElement("span"); title.className = "next-title";
     title.textContent = (next.name||"") + " · " + toolSvcName(next.service);
     var sub = document.createElement("span"); sub.className = "next-sub";
     var time = bookingTimeText(next);
-    sub.textContent = [fmtDate(String(next.booking_date).slice(0,10)), time, next.postcode||""].filter(Boolean).join(" · ");
+    sub.textContent = [fmtDate(String(next.booking_date).slice(0,10), adminLang), time, next.postcode||""].filter(Boolean).join(" · ");
     inner.appendChild(pills); inner.appendChild(title); inner.appendChild(sub);
   } else {
     var title2 = document.createElement("span"); title2.className = "next-title";
-    title2.textContent = t().noNextTitle;
+    title2.textContent = at().noNextTitle;
     var sub2 = document.createElement("span"); sub2.className = "next-sub";
-    sub2.textContent = t().noNextSub;
+    sub2.textContent = at().noNextSub;
     inner.appendChild(title2); inner.appendChild(sub2);
   }
   btn.appendChild(img); btn.appendChild(shade); btn.appendChild(inner);
@@ -4213,8 +4273,8 @@ function renderCalc(){
     function(id){ calcState.service = id; renderCalc(); });
   var genPrice = toolNum(calcState.rates.generator), balPrice = toolNum(calcState.rates.balloons);
   renderToolChips(document.getElementById("calcExtrasChips"), [
-    { id:"generator", color:"#f59e0b", label:"+ " + t().calcGenerator + (genPrice>0 ? " ("+toolGbp(Math.round(genPrice*100))+")" : "") },
-    { id:"balloons", color:"#ec4899", label:"+ " + t().calcBalloons + (balPrice>0 ? " ("+toolGbp(Math.round(balPrice*100))+")" : "") }
+    { id:"generator", color:"#f59e0b", label:"+ " + at().calcGenerator + (genPrice>0 ? " ("+toolGbp(Math.round(genPrice*100))+")" : "") },
+    { id:"balloons", color:"#ec4899", label:"+ " + at().calcBalloons + (balPrice>0 ? " ("+toolGbp(Math.round(balPrice*100))+")" : "") }
   ], calcState.generator && calcState.balloons ? "__both" : calcState.generator ? "generator" : calcState.balloons ? "balloons" : "",
     function(id){ calcState[id] = !calcState[id]; renderCalc(); });
   /* both extras on: mark both chips active */
@@ -4234,21 +4294,21 @@ function renderCalc(){
     row.appendChild(a); row.appendChild(b); box.appendChild(row);
   }
   if(c.base===0){
-    var p = document.createElement("p"); p.className = "tr-empty"; p.textContent = t().calcNoBase;
+    var p = document.createElement("p"); p.className = "tr-empty"; p.textContent = at().calcNoBase;
     box.appendChild(p);
   } else {
     line(toolSvcName(calcState.service) + " (" + c.included + " h)", c.base);
-    line(toolFill(t().calcExtraHours,{n:c.extraHours}), c.extraCost);
-    line(toolFill(t().calcTravel,{n:c.chargeableMiles.toFixed(1)}), c.travelCost);
-    line(t().calcExtras, c.extrasCost);
-    if(c.discountAmt>0) line(toolFill(t().calcDiscountLbl,{n:c.discount}), c.discountAmt, "tr-disc");
+    line(toolFill(at().calcExtraHours,{n:c.extraHours}), c.extraCost);
+    line(toolFill(at().calcTravel,{n:c.chargeableMiles.toFixed(1)}), c.travelCost);
+    line(at().calcExtras, c.extrasCost);
+    if(c.discountAmt>0) line(toolFill(at().calcDiscountLbl,{n:c.discount}), c.discountAmt, "tr-disc");
     var tot = document.createElement("div"); tot.className = "tr-total";
-    var tl = document.createElement("b"); tl.textContent = t().calcTotal;
+    var tl = document.createElement("b"); tl.textContent = at().calcTotal;
     var ta = document.createElement("span"); ta.className = "tr-amt"; ta.textContent = toolGbp(c.totalPence);
     tot.appendChild(tl); tot.appendChild(ta); box.appendChild(tot);
     if(c.depositPence>0){
       var dep = document.createElement("p"); dep.className = "tr-dep";
-      dep.textContent = "🐷 " + toolFill(t().calcDepositLine,
+      dep.textContent = "🐷 " + toolFill(at().calcDepositLine,
         { dep:toolGbp(c.depositPence), bal:toolGbp(c.totalPence-c.depositPence) });
       box.appendChild(dep);
     }
@@ -4256,22 +4316,22 @@ function renderCalc(){
   document.getElementById("calcActions").style.display = c.totalPence>0 ? "flex" : "none";
   document.getElementById("calcRates").style.display = calcState.showRates ? "block" : "none";
   document.getElementById("calcRatesToggle").setAttribute("aria-expanded", calcState.showRates ? "true" : "false");
-  document.getElementById("calcRatesHint").textContent = calcState.showRates ? t().calcHide : t().calcEdit;
+  document.getElementById("calcRatesHint").textContent = calcState.showRates ? at().calcHide : at().calcEdit;
 }
 function renderCalcRates(){
   var wrap = document.getElementById("calcRateFields");
   if(!wrap) return;
   var fields = TOOL_SERVICES.map(function(s){
-    return { key:"base:"+s.id, label:toolFill(t().calcRateBase,{service:toolSvcName(s.id)}),
+    return { key:"base:"+s.id, label:toolFill(at().calcRateBase,{service:toolSvcName(s.id)}),
       value:calcState.rates.base[s.id]||"" };
   }).concat([
-    { key:"includedHours", label:t().calcRateIncluded, value:calcState.rates.includedHours },
-    { key:"extraHour", label:t().calcRateExtraHour, value:calcState.rates.extraHour },
-    { key:"perMile", label:t().calcRatePerMile, value:calcState.rates.perMile },
-    { key:"freeMiles", label:t().calcRateFreeMiles, value:calcState.rates.freeMiles },
-    { key:"depositPct", label:t().calcRateDeposit + " (%)", value:calcState.rates.depositPct },
-    { key:"generator", label:t().calcGenerator, value:calcState.rates.generator },
-    { key:"balloons", label:t().calcBalloons, value:calcState.rates.balloons }
+    { key:"includedHours", label:at().calcRateIncluded, value:calcState.rates.includedHours },
+    { key:"extraHour", label:at().calcRateExtraHour, value:calcState.rates.extraHour },
+    { key:"perMile", label:at().calcRatePerMile, value:calcState.rates.perMile },
+    { key:"freeMiles", label:at().calcRateFreeMiles, value:calcState.rates.freeMiles },
+    { key:"depositPct", label:at().calcRateDeposit + " (%)", value:calcState.rates.depositPct },
+    { key:"generator", label:at().calcGenerator, value:calcState.rates.generator },
+    { key:"balloons", label:at().calcBalloons, value:calcState.rates.balloons }
   ]);
   wrap.innerHTML = "";
   fields.forEach(function(f){
@@ -4306,7 +4366,7 @@ function renderMsgBookingOptions(){
   var current = msgState.bookingId;
   sel.innerHTML = "";
   var none = document.createElement("option");
-  none.value = ""; none.textContent = t().msgNoBooking;
+  none.value = ""; none.textContent = at().msgNoBooking;
   sel.appendChild(none);
   (adminBookings||[]).forEach(function(b){
     var o = document.createElement("option");
@@ -4366,7 +4426,7 @@ function renderMessages(){
     { id:"en", label:"English", color:"#0284c7" }, { id:"lt", label:"Lietuviškai", color:"#ec4899" }
   ], msgState.lang, function(id){ msgState.lang = id; renderMessages(); });
   renderToolChips(document.getElementById("msgTemplateChips"),
-    MSG_TEMPLATES.map(function(x){ return { id:x.id, label:t()[x.key], color:"#8b5cf6" }; }),
+    MSG_TEMPLATES.map(function(x){ return { id:x.id, label:at()[x.key], color:"#8b5cf6" }; }),
     msgState.template, function(id){ msgState.template = id; renderMessages(); });
   var text = buildMessage();
   document.getElementById("msgPreview").textContent = text;
@@ -4408,7 +4468,7 @@ var PACK_DEFAULTS = {
 })();
 var packState = { service:"bubble-house", checked:{}, custom:{} };
 function packItems(){
-  var listLang = lang==="lt" ? "lt" : "en";
+  var listLang = adminLang;
   var items = PACK_DEFAULTS[packState.service][listLang].map(function(label, i){
     return { key:"d"+i, label:label, custom:false };
   });
@@ -4433,10 +4493,10 @@ function renderChecklist(){
   var htxt = document.createElement("div");
   var h5 = document.createElement("h5"); h5.textContent = toolSvcName(packState.service);
   var hp = document.createElement("p");
-  hp.textContent = toolFill(t().packPacked, { done:done, total:items.length });
+  hp.textContent = toolFill(at().packPacked, { done:done, total:items.length });
   htxt.appendChild(h5); htxt.appendChild(hp);
   var reset = document.createElement("button");
-  reset.type = "button"; reset.className = "pack-reset"; reset.textContent = t().packReset;
+  reset.type = "button"; reset.className = "pack-reset"; reset.textContent = at().packReset;
   reset.addEventListener("click", function(){
     packState.checked[packState.service] = {}; renderChecklist();
   });
@@ -4453,7 +4513,7 @@ function renderChecklist(){
   bar.appendChild(fill); card.appendChild(bar);
   if(items.length && done===items.length){
     var doneP = document.createElement("p"); doneP.className = "pack-done";
-    doneP.textContent = t().packAllDone; card.appendChild(doneP);
+    doneP.textContent = at().packAllDone; card.appendChild(doneP);
   }
   var ul = document.createElement("ul"); ul.className = "pack-list";
   items.forEach(function(item){
@@ -4475,7 +4535,7 @@ function renderChecklist(){
     if(item.custom){
       var del = document.createElement("button");
       del.type = "button"; del.className = "pack-del"; del.textContent = "🗑";
-      del.setAttribute("aria-label", t().packRemove + " " + item.label);
+      del.setAttribute("aria-label", at().packRemove + " " + item.label);
       del.addEventListener("click", function(){
         packState.custom[packState.service] =
           (packState.custom[packState.service]||[]).filter(function(x){ return x!==item.label; });
@@ -4490,10 +4550,10 @@ function renderChecklist(){
   card.appendChild(ul);
   var form = document.createElement("form"); form.className = "pack-add";
   var inp = document.createElement("input");
-  inp.type = "text"; inp.maxLength = 80; inp.placeholder = t().packAddPh;
-  inp.setAttribute("aria-label", t().packAddPh);
+  inp.type = "text"; inp.maxLength = 80; inp.placeholder = at().packAddPh;
+  inp.setAttribute("aria-label", at().packAddPh);
   var add = document.createElement("button");
-  add.type = "submit"; add.textContent = "+ " + t().packAdd; add.disabled = true;
+  add.type = "submit"; add.textContent = "+ " + at().packAdd; add.disabled = true;
   inp.addEventListener("input", function(){ add.disabled = !inp.value.trim(); });
   form.appendChild(inp); form.appendChild(add);
   form.addEventListener("submit", function(e){
@@ -4557,8 +4617,8 @@ function renderSocial(){
     { id:"en", label:"English", color:"#0284c7" }, { id:"lt", label:"Lietuviškai", color:"#ec4899" }
   ], socState.lang, function(id){ socState.lang = id; renderSocial(); });
   renderToolChips(document.getElementById("socKindChips"), [
-    { id:"dates", label:t().socDates, color:"#8b5cf6" }, { id:"promo", label:t().socPromo, color:"#8b5cf6" },
-    { id:"thanks", label:t().socThanks, color:"#8b5cf6" }, { id:"intro", label:t().socIntro, color:"#8b5cf6" }
+    { id:"dates", label:at().socDates, color:"#8b5cf6" }, { id:"promo", label:at().socPromo, color:"#8b5cf6" },
+    { id:"thanks", label:at().socThanks, color:"#8b5cf6" }, { id:"intro", label:at().socIntro, color:"#8b5cf6" }
   ], socState.kind, function(id){ socState.kind = id; renderSocial(); });
   renderToolChips(document.getElementById("socServiceChips"), serviceChipOptions(), socState.service,
     function(id){ socState.service = id; renderSocial(); });
@@ -4570,7 +4630,7 @@ function renderSocial(){
   img.alt = toolSvcName(socState.service);
   document.getElementById("socPreview").textContent = text;
   document.getElementById("socVariant").textContent =
-    toolFill(t().socVariant, { n:(socState.variant % posts.length)+1, total:posts.length });
+    toolFill(at().socVariant, { n:(socState.variant % posts.length)+1, total:posts.length });
 }
 
 /* ----- money (session entries + real website booking counts) ----- */
@@ -4595,33 +4655,33 @@ function renderMoneyBookingNote(){
     if(b.status==="completed") done++;
     else if(isActiveBooking(b, now)){ up++; if(b.status==="pending") pend++; }
   });
-  el.textContent = toolFill(t().moneyBookingNote, { done:done, up:up, pend:pend });
+  el.textContent = toolFill(at().moneyBookingNote, { done:done, up:up, pend:pend });
 }
 function renderMoney(){
   renderToolChips(document.getElementById("moneyScopeChips"), [
-    { id:"all", label:t().moneyAll, color:"#0284c7" }, { id:"month", label:t().moneyMonth, color:"#ec4899" }
+    { id:"all", label:at().moneyAll, color:"#0284c7" }, { id:"month", label:at().moneyMonth, color:"#ec4899" }
   ], moneyState.scope, function(id){ moneyState.scope = id; renderMoney(); });
   renderToolChips(document.getElementById("moneyTypeChips"), [
-    { id:"income", label:t().moneyTypeIncome, color:"#059669" },
-    { id:"expense", label:t().moneyTypeExpense, color:"#dc2626" }
+    { id:"income", label:at().moneyTypeIncome, color:"#059669" },
+    { id:"expense", label:at().moneyTypeExpense, color:"#dc2626" }
   ], moneyState.type, function(id){
     moneyState.type = id;
     moneyState.category = id==="income" ? 6 : 5;
     renderMoney();
   });
   renderToolChips(document.getElementById("moneyCatChips"),
-    t().moneyCats.map(function(c, i){ return { id:String(i), label:c, color:"#f59e0b" }; }),
+    at().moneyCats.map(function(c, i){ return { id:String(i), label:c, color:"#f59e0b" }; }),
     String(moneyState.category), function(id){ moneyState.category = +id; renderMoney(); });
   var tot = moneyTotals();
   var stats = document.getElementById("moneyStats");
   stats.innerHTML = "";
   [
-    { title:"↗ " + t().moneyIncome, value:toolGbp(tot.inc), sub:toolFill(t().moneyCount,{n:tot.count}), color:"#059669" },
-    { title:"↘ " + t().moneyExpenses, value:toolGbp(tot.exp), sub:toolFill(t().moneyCount,{n:tot.count}), color:"#dc2626" },
-    { title:"👛 " + t().moneyProfit, value:(tot.profit<0?"−":"")+toolGbp(Math.abs(tot.profit)), sub:t().moneyProfitSub,
+    { title:"↗ " + at().moneyIncome, value:toolGbp(tot.inc), sub:toolFill(at().moneyCount,{n:tot.count}), color:"#059669" },
+    { title:"↘ " + at().moneyExpenses, value:toolGbp(tot.exp), sub:toolFill(at().moneyCount,{n:tot.count}), color:"#dc2626" },
+    { title:"👛 " + at().moneyProfit, value:(tot.profit<0?"−":"")+toolGbp(Math.abs(tot.profit)), sub:at().moneyProfitSub,
       color:tot.profit>=0 ? "#059669" : "#dc2626" },
-    { title:"🧾 " + t().moneyEntries, value:String(tot.count),
-      sub:moneyState.scope==="month" ? t().moneyMonth : t().moneyAll, color:"#0284c7" }
+    { title:"🧾 " + at().moneyEntries, value:String(tot.count),
+      sub:moneyState.scope==="month" ? at().moneyMonth : at().moneyAll, color:"#0284c7" }
   ].forEach(function(card){
     var div = document.createElement("div"); div.className = "money-card";
     var p1 = document.createElement("p"); p1.className = "mc-t"; p1.style.color = card.color; p1.textContent = card.title;
@@ -4634,7 +4694,7 @@ function renderMoney(){
   list.innerHTML = "";
   if(!moneyState.entries.length){
     var empty = document.createElement("p"); empty.className = "money-empty";
-    empty.textContent = t().moneyEmpty; list.appendChild(empty); return;
+    empty.textContent = at().moneyEmpty; list.appendChild(empty); return;
   }
   var ul = document.createElement("ul"); ul.className = "money-rows";
   moneyState.entries.slice().sort(function(a,b){
@@ -4645,14 +4705,14 @@ function renderMoney(){
     var main = document.createElement("div"); main.className = "mr-main";
     var lbl = document.createElement("div"); lbl.className = "mr-label"; lbl.textContent = e.label;
     var sub = document.createElement("div"); sub.className = "mr-sub";
-    sub.textContent = (t().moneyCats[e.category]||"") + " · " + e.date;
+    sub.textContent = (at().moneyCats[e.category]||"") + " · " + e.date;
     main.appendChild(lbl); main.appendChild(sub);
     var amt = document.createElement("span");
     amt.className = "mr-amt " + (e.type==="income" ? "in" : "out");
     amt.textContent = (e.type==="income" ? "+" : "−") + toolGbp(e.amountPence);
     var del = document.createElement("button");
     del.type = "button"; del.className = "money-del"; del.textContent = "🗑";
-    del.setAttribute("aria-label", t().packRemove + " " + e.label);
+    del.setAttribute("aria-label", at().packRemove + " " + e.label);
     del.addEventListener("click", function(){
       moneyState.entries = moneyState.entries.filter(function(x){ return x.id!==e.id; });
       renderMoney();
@@ -4665,14 +4725,14 @@ function renderMoney(){
 /* ----- links (hub) ----- */
 function renderLinks(){
   var rows = [
-    { title:t().linkWebsite, sub:"edgarasg-design.github.io/bubble-mania",
+    { title:at().linkWebsite, sub:"edgarasg-design.github.io/bubble-mania",
       href:"https://edgarasg-design.github.io/bubble-mania/", color:"#0ea5e9", icon:"🌐" },
-    { title:t().linkShort, sub:"is.gd/bubblemaniauk", href:"https://is.gd/bubblemaniauk",
+    { title:at().linkShort, sub:"is.gd/bubblemaniauk", href:"https://is.gd/bubblemaniauk",
       copy:"https://is.gd/bubblemaniauk", color:"#ec4899", icon:"🔗" },
-    { title:t().linkFb, sub:"Bubble Mania", href:FB_URL, color:"#1877f2", icon:"📘" },
-    { title:t().linkPhone, sub:"+44 7853 679897", href:"tel:+447853679897",
+    { title:at().linkFb, sub:"Bubble Mania", href:FB_URL, color:"#1877f2", icon:"📘" },
+    { title:at().linkPhone, sub:"+44 7853 679897", href:"tel:+447853679897",
       copy:"+44 7853 679897", color:"#059669", icon:"📞" },
-    { title:t().linkEmail, sub:"bubblemaniafoam@gmail.com", href:"mailto:bubblemaniafoam@gmail.com",
+    { title:at().linkEmail, sub:"bubblemaniafoam@gmail.com", href:"mailto:bubblemaniafoam@gmail.com",
       copy:"bubblemaniafoam@gmail.com", color:"#f59e0b", icon:"📧" }
   ];
   var wrap = document.getElementById("adminLinks");
@@ -4691,12 +4751,12 @@ function renderLinks(){
     if(r.copy){
       var copyBtn = document.createElement("button");
       copyBtn.type = "button"; copyBtn.className = "tool-btn primary";
-      copyBtn.textContent = "📋 " + t().linkCopy;
+      copyBtn.textContent = "📋 " + at().linkCopy;
       copyBtn.addEventListener("click", function(){ toolCopy(r.copy); });
       actions.appendChild(copyBtn);
     }
     var open = document.createElement("a");
-    open.className = "tool-btn light"; open.href = r.href; open.textContent = t().linkOpen;
+    open.className = "tool-btn light"; open.href = r.href; open.textContent = at().linkOpen;
     if(r.href.indexOf("http")===0){ open.target = "_blank"; open.rel = "noopener"; }
     actions.appendChild(open);
     div.appendChild(actions); wrap.appendChild(div);
@@ -4778,8 +4838,8 @@ function refreshAdminTools(){
     var label = document.getElementById("moneyLabel").value.trim();
     var amount = toolNum(document.getElementById("moneyAmount").value);
     var err = document.getElementById("moneyError");
-    if(!label){ err.textContent = t().moneyNeedLabel; err.style.display = "block"; return; }
-    if(!amount){ err.textContent = t().moneyNeedAmount; err.style.display = "block"; return; }
+    if(!label){ err.textContent = at().moneyNeedLabel; err.style.display = "block"; return; }
+    if(!amount){ err.textContent = at().moneyNeedAmount; err.style.display = "block"; return; }
     err.style.display = "none";
     moneyState.entries.push({
       id:moneyState.nextId++, type:moneyState.type, label:label,
@@ -4792,8 +4852,8 @@ function refreshAdminTools(){
   });
   document.getElementById("moneyCopy").addEventListener("click", function(){
     var tot = moneyTotals();
-    toolCopy(toolFill(t().moneySummary, {
-      scope:moneyState.scope==="month" ? t().moneyMonth : t().moneyAll,
+    toolCopy(toolFill(at().moneySummary, {
+      scope:moneyState.scope==="month" ? at().moneyMonth : at().moneyAll,
       inc:toolGbp(tot.inc), exp:toolGbp(tot.exp),
       prof:(tot.profit<0?"−":"")+toolGbp(Math.abs(tot.profit))
     }));
@@ -4809,6 +4869,13 @@ loadPublicGallery();
 var savedLang = "en";
 try{ savedLang = localStorage.getItem("bubbleLang") || "en"; }catch(e){}
 setLang(savedLang);
+/* No admin language chosen yet: start from the website language
+   (LT site -> LT admin), after that the EN | LT switch decides. */
+if(!adminLangChosen){
+  adminLang = savedLang === "lt" ? "lt" : "en";
+  try{ localStorage.setItem("bubbleAdminLang", adminLang); }catch(e){}
+}
+applyAdminLang();
 trackVisit();
 loadTaken();
 loadBlocked();
