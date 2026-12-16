@@ -180,6 +180,32 @@ textarea{min-height:92px;resize:vertical}
 .msg a{font-weight:900;white-space:nowrap}
 .msg .err-detail{display:block;margin-top:10px;font-size:.78rem;font-weight:600;opacity:.75;word-break:break-word}
 
+/* reviews */
+.reviews{background:linear-gradient(180deg,#fff0f7,#f1eaff);border-block:1px solid var(--line)}
+.rev-head{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:20px}
+.rev-score{display:inline-flex;align-items:center;gap:9px;background:#fff;border:2px solid #ffd3e6;color:var(--pink-d);font-weight:900;font-size:1.05rem;padding:11px 20px;border-radius:999px;box-shadow:0 8px 20px rgba(200,60,140,.16)}
+.rev-fb{display:inline-flex;align-items:center;gap:9px;text-decoration:none;font-weight:900;font-size:1rem;padding:13px 24px;border-radius:999px;background:#1877f2;color:#fff;box-shadow:0 12px 26px rgba(24,119,242,.32)}
+.rev-fb:active{transform:scale(.97)}
+.rev-grid{columns:3;column-gap:18px;margin-top:30px}
+@media(max-width:900px){.rev-grid{columns:2}}
+@media(max-width:560px){.rev-grid{columns:1}}
+.rev-card{background:#fff;border-radius:var(--r);box-shadow:var(--shadow);padding:20px;margin:0 0 18px;break-inside:avoid;-webkit-column-break-inside:avoid}
+.rev-card.rev-extra{display:none}
+.reviews.open .rev-card.rev-extra{display:block}
+.rev-top{display:flex;align-items:center;gap:12px}
+.rev-ava{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:900;font-size:1.15rem;background:linear-gradient(135deg,var(--sky),var(--purple))}
+.rev-card:nth-child(4n+2) .rev-ava{background:linear-gradient(135deg,var(--pink),var(--sun))}
+.rev-card:nth-child(4n+3) .rev-ava{background:linear-gradient(135deg,var(--teal),var(--sky))}
+.rev-card:nth-child(4n) .rev-ava{background:linear-gradient(135deg,var(--purple),var(--pink))}
+.rev-who{min-width:0;flex:1}
+.rev-name{font-weight:900;line-height:1.25;overflow-wrap:break-word}
+.rev-rec{color:var(--muted);font-size:.88rem;font-weight:700;line-height:1.35}
+.rev-date{flex:none;color:var(--muted);font-size:.85rem;font-weight:800;white-space:nowrap}
+.rev-text{margin:13px 0 0;color:var(--ink);overflow-wrap:break-word}
+.rev-more-row{text-align:center;margin-top:6px}
+.rev-more{border:0;cursor:pointer;font-weight:900;font-size:1rem;padding:14px 30px;border-radius:999px;background:#fff;color:var(--purple);box-shadow:0 10px 24px rgba(80,40,160,.18);min-height:50px}
+.rev-more:active{transform:scale(.97)}
+
 /* gallery */
 .gallery{columns:3;column-gap:16px;margin-top:32px}
 @media(max-width:860px){.gallery{columns:2}}
@@ -669,6 +695,66 @@ footer .admin-link{background:none;border:0;color:var(--muted);cursor:pointer;te
         <p data-i18n="comboD">Bubble House + Foam Party + Bouncy Castle combos are available. Tell us your party plans and we will put together the perfect package.</p>
       </div>
       <a class="btn" href="#book" data-service="combo" data-i18n="comboBtn">Book a combo</a>
+    </div>
+  </div>
+</section>
+
+<section class="reviews" id="reviews">
+  <div class="wrap">
+    <h2 data-i18n="revTitle">What parents say 💬</h2>
+    <p class="lead" data-i18n="revLead">Real reviews from our Facebook page — thank you to every family who has celebrated with us!</p>
+    <div class="rev-head">
+      <span class="rev-score">👍 <span data-i18n="revScore">92% recommend (11 reviews)</span></span>
+      <a class="rev-fb" href="https://www.facebook.com/profile.php?id=61560361672000" target="_blank" rel="noopener" data-i18n="revFb">📘 See reviews on Facebook →</a>
+    </div>
+    <div class="rev-grid">
+      <article class="rev-card">
+        <div class="rev-top"><span class="rev-ava" aria-hidden="true">L</span><div class="rev-who"><div class="rev-name">Laura</div><div class="rev-rec" data-i18n="revRecommends">👍 recommends Bubble Mania</div></div><span class="rev-date">7 Sep</span></div>
+        <p class="rev-text" lang="en">We booked a foam party with Bubble Mania and from start to finish they were just fantastic. The kids absolutely loved every second of it and the team were brilliant with them. Highly recommend to anyone looking for a fun, memorable party experience 🎉</p>
+      </article>
+      <article class="rev-card">
+        <div class="rev-top"><span class="rev-ava" aria-hidden="true">S</span><div class="rev-who"><div class="rev-name">Snow</div><div class="rev-rec" data-i18n="revRecommends">👍 recommends Bubble Mania</div></div><span class="rev-date">12 Mar</span></div>
+        <p class="rev-text" lang="en">As mum I am very happy we chose this activity for our 5 years old boy's birthday party :) Kids loved every single second of it 🥳 also adults had fun 🤩 Team is very professional and friendly 👍 Definitely recommend it!</p>
+      </article>
+      <article class="rev-card">
+        <div class="rev-top"><span class="rev-ava" aria-hidden="true">B</span><div class="rev-who"><div class="rev-name">Belgiški Vafliukai</div><div class="rev-rec" data-i18n="revRecommends">👍 recommends Bubble Mania</div></div><span class="rev-date">12 Oct 2025</span></div>
+        <p class="rev-text" lang="en">Such a lovely experience for children, they loved every minute :)</p>
+      </article>
+      <article class="rev-card">
+        <div class="rev-top"><span class="rev-ava" aria-hidden="true">L</span><div class="rev-who"><div class="rev-name">Lida</div><div class="rev-rec" data-i18n="revRecommends">👍 recommends Bubble Mania</div></div><span class="rev-date">12 Oct 2025</span></div>
+        <p class="rev-text" lang="en">Perfect entertainment for children - fun, safe, and memoriale !</p>
+      </article>
+      <article class="rev-card">
+        <div class="rev-top"><span class="rev-ava" aria-hidden="true">H</span><div class="rev-who"><div class="rev-name">Hannah</div><div class="rev-rec" data-i18n="revRecommends">👍 recommends Bubble Mania</div></div><span class="rev-date">11 Oct 2025</span></div>
+        <p class="rev-text" lang="en">We hired the bubble house and bouncy castle from Bubble Mania for our daughter's 7th birthday and the kids absolutely loved it! Everything was set up perfectly, looked amazing, and kept the children entertained for hours. The team were friendly, professional, and made everything so easy. Highly recommend!</p>
+      </article>
+      <article class="rev-card">
+        <div class="rev-top"><span class="rev-ava" aria-hidden="true">Z</span><div class="rev-who"><div class="rev-name">Zumba Fun &amp; Fit with Jessica</div><div class="rev-rec" data-i18n="revRecommends">👍 recommends Bubble Mania</div></div><span class="rev-date">8 Sep 2025</span></div>
+        <p class="rev-text" lang="en">I hired the Bubble Balloon House from Bubble Mania and it was such a hit! The kids had the best time playing inside it, and it looked amazing too. The setup was smooth, and the service was really friendly and professional. I'd definitely recommend Bubble Mania for parties and events</p>
+      </article>
+      <article class="rev-card rev-extra">
+        <div class="rev-top"><span class="rev-ava" aria-hidden="true">L</span><div class="rev-who"><div class="rev-name">Laura</div><div class="rev-rec" data-i18n="revRecommends">👍 recommends Bubble Mania</div></div><span class="rev-date">7 Sep 2025</span></div>
+        <p class="rev-text" lang="en">Very nice and happy whit service very polite and friendly. our garden is small but they help to organise everything, all kids happy and full of energy. Big recommend if you wanna make big surprise for your kids. THANK YOU</p>
+      </article>
+      <article class="rev-card rev-extra">
+        <div class="rev-top"><span class="rev-ava" aria-hidden="true">K</span><div class="rev-who"><div class="rev-name">Kc</div><div class="rev-rec" data-i18n="revRecommends">👍 recommends Bubble Mania</div></div><span class="rev-date">25 Apr 2025</span></div>
+        <p class="rev-text" lang="en">*** AMAZING EXPERIENCE! *** The bubble mania team absolutely crushed it by creating such a unique experience for our son's 6th birthday! The kids were in awe and the foam party was absolutely epic - we couldn't get the kids out of the foam bubbles! Core Memory unlocked!</p>
+      </article>
+      <article class="rev-card rev-extra">
+        <div class="rev-top"><span class="rev-ava" aria-hidden="true">I</span><div class="rev-who"><div class="rev-name">Ineta</div><div class="rev-rec" data-i18n="revRecommends">👍 recommends Bubble Mania</div></div><span class="rev-date">18 Nov 2024</span></div>
+        <p class="rev-text" lang="en">We had the Bubble house for our baby girl's first birthday 🎈 Kids absolutely loved it. Thank you Veronika and team for great job, very professional and friendly! We will definitely book again!</p>
+      </article>
+      <article class="rev-card rev-extra">
+        <div class="rev-top"><span class="rev-ava" aria-hidden="true">E</span><div class="rev-who"><div class="rev-name">Emily</div><div class="rev-rec" data-i18n="revRecommends">👍 recommends Bubble Mania</div></div><span class="rev-date">24 Sep 2024</span></div>
+        <p class="rev-text" lang="en">I used Bubble mania for my Daughters 5th birthday last weekend and could not recommend enough! I was worried the older children might be too big for the bubble house but everyone enjoyed it! The team were great with all the children and even had some games to play with them</p>
+      </article>
+      <article class="rev-card rev-extra">
+        <div class="rev-top"><span class="rev-ava" aria-hidden="true">E</span><div class="rev-who"><div class="rev-name">Edgaras</div><div class="rev-rec" data-i18n="revRecommends">👍 recommends Bubble Mania</div></div><span class="rev-date">18 Jul 2024</span></div>
+        <p class="rev-text" lang="en">amazing party event. beautiful bubble house</p>
+      </article>
+    </div>
+    <div class="rev-more-row">
+      <button class="rev-more" id="revToggle" type="button" aria-expanded="false" data-i18n="revMore">Show all 11 reviews ↓</button>
     </div>
   </div>
 </section>
@@ -1767,6 +1853,36 @@ var GAL_STATIC = {
     galFb:"📘 Więcej zdjęć na Facebooku →"}
 };
 Object.keys(GAL_STATIC).forEach(function(l){ Object.assign(I18N[l], GAL_STATIC[l]); });
+
+/* ---- Facebook reviews section strings (review texts stay in original English) ---- */
+var REV_STATIC = {
+  en:{revTitle:"What parents say 💬",
+    revLead:"Real reviews from our Facebook page — thank you to every family who has celebrated with us!",
+    revScore:"92% recommend (11 reviews)", revFb:"📘 See reviews on Facebook →",
+    revRecommends:"👍 recommends Bubble Mania",
+    revMore:"Show all 11 reviews ↓", revLess:"Show fewer reviews ↑"},
+  lt:{revTitle:"Ką sako tėveliai 💬",
+    revLead:"Tikri atsiliepimai iš mūsų Facebook puslapio — ačiū kiekvienai šeimai, kuri šventė su mumis!",
+    revScore:"92% rekomenduoja (11 atsiliepimų)", revFb:"📘 Atsiliepimai Facebook →",
+    revRecommends:"👍 rekomenduoja Bubble Mania",
+    revMore:"Rodyti visus 11 atsiliepimų ↓", revLess:"Rodyti mažiau ↑"},
+  ru:{revTitle:"Что говорят родители 💬",
+    revLead:"Настоящие отзывы с нашей страницы в Facebook — спасибо каждой семье, которая праздновала с нами!",
+    revScore:"92% рекомендуют (11 отзывов)", revFb:"📘 Отзывы в Facebook →",
+    revRecommends:"👍 рекомендует Bubble Mania",
+    revMore:"Показать все 11 отзывов ↓", revLess:"Показать меньше ↑"},
+  lv:{revTitle:"Ko saka vecāki 💬",
+    revLead:"Īstas atsauksmes no mūsu Facebook lapas — paldies katrai ģimenei, kas svinēja kopā ar mums!",
+    revScore:"92% iesaka (11 atsauksmes)", revFb:"📘 Atsauksmes Facebook →",
+    revRecommends:"👍 iesaka Bubble Mania",
+    revMore:"Rādīt visas 11 atsauksmes ↓", revLess:"Rādīt mazāk ↑"},
+  pl:{revTitle:"Co mówią rodzice 💬",
+    revLead:"Prawdziwe opinie z naszej strony na Facebooku — dziękujemy każdej rodzinie, która świętowała z nami!",
+    revScore:"92% poleca (11 opinii)", revFb:"📘 Opinie na Facebooku →",
+    revRecommends:"👍 poleca Bubble Mania",
+    revMore:"Pokaż wszystkie 11 opinii ↓", revLess:"Pokaż mniej ↑"}
+};
+Object.keys(REV_STATIC).forEach(function(l){ Object.assign(I18N[l], REV_STATIC[l]); });
 var GAL_DYN = {
   en:{lbClose:"Close",lbPrev:"Previous photo",lbNext:"Next photo",galOpen:"Open photo"},
   lt:{lbClose:"Uždaryti",lbPrev:"Ankstesnė nuotrauka",lbNext:"Kita nuotrauka",galOpen:"Atidaryti nuotrauką"},
@@ -4880,6 +4996,23 @@ trackVisit();
 loadTaken();
 loadBlocked();
 console.log("Bubble Mania v" + APP_VERSION);
+</script>
+<script>
+/* Facebook reviews: show all / fewer toggle (labels follow site language) */
+(function(){
+  var btn = document.getElementById("revToggle");
+  var sec = document.getElementById("reviews");
+  if(!btn || !sec) return;
+  btn.addEventListener("click", function(){
+    var open = sec.classList.toggle("open");
+    btn.setAttribute("aria-expanded", open ? "true" : "false");
+    var key = open ? "revLess" : "revMore";
+    btn.setAttribute("data-i18n", key);
+    var l = (typeof lang !== "undefined" && lang) ? lang : "en";
+    btn.innerHTML = (typeof I18N !== "undefined" && I18N[l] && I18N[l][key]) ? I18N[l][key] : (open ? "Show fewer reviews ↑" : "Show all 11 reviews ↓");
+    if(!open) sec.scrollIntoView({block:"start"});
+  });
+})();
 </script>
 </body>
 </html>
