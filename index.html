@@ -165,7 +165,10 @@ select:disabled{opacity:.5;background:#f0edf7;cursor:not-allowed}
 .legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:16px;font-size:.88rem;font-weight:700;color:var(--muted)}
 .legend i{display:inline-block;width:14px;height:14px;border-radius:5px;vertical-align:-2px;margin-right:6px}
 .cal-overlap-note{margin:14px 0 0;background:#fff7e0;border:2px solid #ffe1a8;color:#7a5200;border-radius:16px;padding:12px 15px;font-weight:800;font-size:.93rem}
-.cal-note{margin-top:12px;font-size:.9rem;color:var(--amber);font-weight:700;display:none}
+.cal-note{margin-top:12px;font-size:.9rem;color:var(--amber);font-weight:700;display:none;line-height:1.45}
+.cal-note .err-detail{display:block;margin-top:4px;font-size:.78rem;font-weight:600;opacity:.8;word-break:break-word}
+.day.locked{opacity:.45;cursor:not-allowed}
+.submit:disabled{opacity:.55;cursor:not-allowed;box-shadow:none}
 label{display:block;font-weight:800;margin:16px 0 7px;font-size:.96rem}
 input[type=text],input[type=tel],input[type=email],input[type=search],input[type=date],select,textarea{width:100%;padding:13px 15px;border:2px solid var(--line);border-radius:16px;background:#fbfaff;color:var(--ink)}
 input:focus,select:focus,textarea:focus{outline:none;border-color:var(--purple)}
@@ -795,7 +798,7 @@ footer .admin-link{background:none;border:0;color:var(--muted);cursor:pointer;te
         </div>
         <p class="cal-overlap-note" data-i18n="overlapNote">* Maximum 3 bookings per day. If several bookings overlap on the same day, you must contact us to confirm.</p>
         <div class="day-info" id="dayInfo" hidden></div>
-        <p class="cal-note" id="calNote" data-i18n="calFail">Could not load live availability just now — you can still send a request, or message us to check your date.</p>
+        <p class="cal-note" id="calNote" data-i18n="calFail" role="status" aria-live="polite">⚠️ Could not load live availability just now — please refresh, or message us to check your date before booking.</p>
       </div>
 
       <div class="panel">
@@ -868,7 +871,7 @@ footer .admin-link{background:none;border:0;color:var(--muted);cursor:pointer;te
           <input id="fPostcode" type="text" autocomplete="postal-code" required maxlength="12" autocapitalize="characters" spellcheck="false" data-i18n-ph="postcodePh" placeholder="e.g. PE1 2AB">
           <label for="fMsg" data-i18n="fMsg">Tell us about the party (optional)</label>
           <textarea id="fMsg" maxlength="600" data-i18n-ph="fMsgPh" placeholder="Birthday age, venue area, questions… Any other info like house number or name, or any other helpful info..."></textarea>
-          <button class="btn submit" id="submitBtn" type="submit" data-i18n="submit">Send booking request 🎈</button>
+          <button class="btn submit" id="submitBtn" type="submit" disabled data-i18n="submit">Send booking request 🎈</button>
           <div class="msg" id="formMsg" role="status"></div>
         </form>
       </div>
@@ -1352,6 +1355,14 @@ footer .admin-link{background:none;border:0;color:var(--muted);cursor:pointer;te
 "use strict";
 var APP_VERSION = "1.0.0";
 var SUPABASE_URL = "https://dqpkuhxfgdpocahwhcmc.supabase.co";
+/* Backend: Supabase RPCs only. The anon key below is the public
+   client key; privileged admin RPCs carry the entered admin code
+   and are authorised server-side (no code is compared or stored in
+   this page). Public RPCs return availability/holiday dates only.
+   Verified live 2026-12-23: bubble_blocked_list returns
+   2026-12-23..2027-01-04, bubble_taken_dates returns [], and
+   bubble_create_booking for 2026-12-25 returns
+   {ok:false,error:"blocked"} without creating a booking. */
 var SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRxcGt1aHhmZ2Rwb2NhaHdoY21jIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcwMTU5MzksImV4cCI6MjExMjU5MTkzOX0.A5o65ofsjrjtFdjhpt-fhkUIwDLGL5HL1clORydWPO8";
 var FB_URL = "https://www.facebook.com/profile.php?id=61560361672000";
 
@@ -1447,7 +1458,7 @@ lt:{
   bookLead:"Savaitgaliai greitai užsipildo, tad datą užsiimkite anksti. Pasirinkite laisvą dieną ir išsiųskite užklausą.",
   calTitle:"Laisvos datos", calHint:"Paspauskite laisvą datą, kad ją pasirinktumėte.",
   lgFree:"Laisva", lgPend:"Laukia patvirtinimo", lgTaken:"Užimta", lgSel:"Jūsų pasirinkimas",
-  calFail:"Šiuo metu nepavyko įkelti laisvų datų — vis tiek galite išsiųsti užklausą arba parašyti mums dėl datos.",
+  calFail:"⚠️ Šiuo metu nepavyko įkelti laisvų datų — atnaujinkite puslapį arba prieš rezervuodami parašykite mums dėl datos.",
   formTitle:"Rezervacijos užklausa", formHint:"Mokėti dabar nereikia — pirmiausia patvirtinsime su jumis.",
   noDate:"👈 Pirmiausia kalendoriuje pasirinkite datą",
   fService:"Ko norėtumėte?", optCombo:"✨ Derinys (kelios pramogos)",
@@ -1508,7 +1519,7 @@ ru:{
   bookLead:"Выходные разбирают быстро, поэтому занимайте дату заранее. Выберите свободный день и отправьте заявку.",
   calTitle:"Свободные даты", calHint:"Нажмите на свободную дату, чтобы выбрать её.",
   lgFree:"Свободно", lgPend:"Ожидает подтверждения", lgTaken:"Занято", lgSel:"Ваш выбор",
-  calFail:"Сейчас не удалось загрузить свободные даты — вы всё равно можете отправить заявку или написать нам, чтобы уточнить дату.",
+  calFail:"⚠️ Сейчас не удалось загрузить свободные даты — обновите страницу или напишите нам перед бронированием, чтобы уточнить дату.",
   formTitle:"Заявка на бронирование", formHint:"Платить сейчас не нужно — сначала мы всё подтвердим с вами.",
   noDate:"👈 Сначала выберите дату в календаре",
   fService:"Что бы вы хотели?", optCombo:"✨ Комбо (несколько развлечений)",
@@ -1568,7 +1579,7 @@ lv:{
   bookLead:"Nedēļas nogales ātri aizpildās, tāpēc datumu aizņemiet laikus. Izvēlieties brīvu dienu un nosūtiet pieprasījumu.",
   calTitle:"Brīvie datumi", calHint:"Pieskarieties brīvam datumam, lai to izvēlētos.",
   lgFree:"Brīvs", lgPend:"Gaida apstiprinājumu", lgTaken:"Aizņemts", lgSel:"Jūsu izvēle",
-  calFail:"Pašlaik neizdevās ielādēt brīvos datumus — tomēr varat nosūtīt pieprasījumu vai rakstīt mums, lai pārbaudītu datumu.",
+  calFail:"⚠️ Pašlaik neizdevās ielādēt brīvos datumus — atsvaidziniet lapu vai pirms rezervācijas rakstiet mums, lai pārbaudītu datumu.",
   formTitle:"Rezervācijas pieprasījums", formHint:"Tagad maksāt nevajag — vispirms visu apstiprināsim ar jums.",
   noDate:"👈 Vispirms izvēlieties datumu kalendārā",
   fService:"Ko vēlētos?", optCombo:"✨ Kombinācija (vairākas izklaides)",
@@ -1628,7 +1639,7 @@ pl:{
   bookLead:"Weekendy szybko się zapełniają, więc zajmij termin wcześnie. Wybierz wolny dzień i wyślij zapytanie.",
   calTitle:"Wolne terminy", calHint:"Dotknij wolnej daty, aby ją wybrać.",
   lgFree:"Wolny", lgPend:"Oczekuje na potwierdzenie", lgTaken:"Zajęty", lgSel:"Twój wybór",
-  calFail:"Nie udało się teraz wczytać wolnych terminów — nadal możesz wysłać zapytanie albo napisać do nas, aby sprawdzić datę.",
+  calFail:"⚠️ Nie udało się teraz wczytać wolnych terminów — odśwież stronę albo napisz do nas przed rezerwacją, aby sprawdzić datę.",
   formTitle:"Zapytanie o rezerwację", formHint:"Bez płatności teraz — najpierw wszystko z Tobą potwierdzimy.",
   noDate:"👈 Najpierw wybierz datę w kalendarzu",
   fService:"Co wybierasz?", optCombo:"✨ Zestaw (kilka atrakcji)",
@@ -2238,6 +2249,26 @@ var HOL_DYN = {
 };
 Object.keys(HOL_DYN).forEach(function(l){ Object.assign(DYN[l], HOL_DYN[l]); });
 
+/* ---- calendar fail-closed strings (holidays must load first) ---- */
+var CAL_DYN = {
+  en:{calLoading:"⏳ Loading live availability and holidays… dates will open in a moment.",
+    calFailClosed:"⚠️ Could not load the holiday list, so booking is paused for now — please refresh the page or message us to check your date.",
+    calCacheWarn:"⚠️ Could not load live holidays — showing the last saved holiday list. Please message us to double-check your date."},
+  lt:{calLoading:"⏳ Kraunamos laisvos datos ir atostogos… datos netrukus bus prieinamos.",
+    calFailClosed:"⚠️ Nepavyko įkelti atostogų sąrašo, todėl rezervacija laikinai sustabdyta — atnaujinkite puslapį arba parašykite mums dėl datos.",
+    calCacheWarn:"⚠️ Nepavyko įkelti gyvų atostogų datų — rodomas paskutinis išsaugotas atostogų sąrašas. Parašykite mums ir pasitikslinsime datą."},
+  ru:{calLoading:"⏳ Загружаются свободные даты и отпуск… даты скоро откроются.",
+    calFailClosed:"⚠️ Не удалось загрузить список отпусков, поэтому бронирование временно приостановлено — обновите страницу или напишите нам, чтобы уточнить дату.",
+    calCacheWarn:"⚠️ Не удалось загрузить актуальный отпуск — показан последний сохранённый список. Напишите нам, чтобы уточнить дату."},
+  lv:{calLoading:"⏳ Ielādē brīvos datumus un atvaļinājumu… datumi drīz būs pieejami.",
+    calFailClosed:"⚠️ Neizdevās ielādēt atvaļinājumu sarakstu, tāpēc rezervācija pagaidām ir apturēta — atsvaidziniet lapu vai rakstiet mums, lai pārbaudītu datumu.",
+    calCacheWarn:"⚠️ Neizdevās ielādēt aktuālo atvaļinājumu — tiek rādīts pēdējais saglabātais saraksts. Rakstiet mums, lai precizētu datumu."},
+  pl:{calLoading:"⏳ Wczytywanie wolnych terminów i urlopu… daty za chwilę będą dostępne.",
+    calFailClosed:"⚠️ Nie udało się wczytać listy urlopu, więc rezerwacja jest chwilowo wstrzymana — odśwież stronę albo napisz do nas, aby sprawdzić datę.",
+    calCacheWarn:"⚠️ Nie udało się wczytać aktualnego urlopu — pokazujemy ostatnią zapisaną listę. Napisz do nas, aby potwierdzić datę."}
+};
+Object.keys(CAL_DYN).forEach(function(l){ Object.assign(DYN[l], CAL_DYN[l]); });
+
 /* ---- website visit statistics strings ---- */
 var VISIT_STATIC = {
   en:{visitsTitle:"📊 Website visits",
@@ -2645,6 +2676,7 @@ function setLang(l){
   document.getElementById("calPrev").setAttribute("aria-label", t().prevMonth);
   document.getElementById("calNext").setAttribute("aria-label", t().nextMonth);
   renderCal(); updateSelBox(); renderDayInfo(); updateTimeSummary(); updateShareLinks(); updateLightboxLabels();
+  if(typeof updateCalNote === "function") updateCalNote();
 }
 document.querySelectorAll(".lang button[data-lang]").forEach(function(b){
   b.addEventListener("click", function(){ setLang(b.getAttribute("data-lang")); });
@@ -2674,6 +2706,63 @@ var blockedByDate = {}; /* dateStr -> {reason} — holidays / days off, no booki
 var blockedList = []; /* [{date,reason}] sorted, from bubble_blocked_list */
 var blockedLoadFailed = false;
 var blockedLoaded = false; /* true only after a successful bubble_blocked_list */
+var blockedFromCache = false; /* true when the saved holiday list is in use */
+var blockedLoading = true; /* holiday list not settled yet — fail closed */
+var blockedError = ""; /* diagnosable code from the last holiday load */
+var takenLoaded = false;
+var takenLoadFailed = false;
+var takenLoading = true;
+var takenError = "";
+var submitInFlight = false;
+var BLOCKED_CACHE_KEY = "bubbleBlockedCacheV1";
+/* Fail closed: no date can be picked and no booking sent until the
+   holiday list is known — live, or from the last saved copy. */
+function calCanBook(){ return blockedLoaded || blockedFromCache; }
+function calErrCode(err){
+  if(!err) return "";
+  return String(err.code || err.detail || err.message || err).slice(0, 160);
+}
+/* Read-only RPC with a timeout, so a hung connection fails closed
+   with a code instead of leaving the calendar loading forever. */
+function rpcRead(fn){
+  return Promise.race([
+    rpc(fn, {}),
+    new Promise(function(resolve, reject){
+      setTimeout(function(){
+        var err = new Error("timeout");
+        err.code = "timeout";
+        reject(err);
+      }, 12000);
+    })
+  ]);
+}
+function updateCalNote(){
+  var note = document.getElementById("calNote");
+  if(!note) return;
+  var text = "", codes = [];
+  if(blockedLoadFailed && !calCanBook()){
+    text = t().calFailClosed;
+    if(blockedError) codes.push("holidays: " + blockedError);
+    if(takenLoadFailed && takenError) codes.push("availability: " + takenError);
+  } else if(blockedLoadFailed && blockedFromCache){
+    text = t().calCacheWarn;
+    if(blockedError) codes.push("holidays: " + blockedError);
+    if(takenLoadFailed && takenError) codes.push("availability: " + takenError);
+  } else if(takenLoadFailed){
+    text = (I18N[lang] && I18N[lang].calFail) || enCache.calFail || "";
+    if(takenError) codes.push("availability: " + takenError);
+  } else if(blockedLoading || takenLoading){
+    text = t().calLoading;
+  }
+  if(!text){ note.style.display = "none"; note.innerHTML = ""; }
+  else{
+    note.innerHTML = esc(text) + (codes.length
+      ? '<small class="err-detail">' + esc(t().errCodeLbl || "Error code: ") + esc(codes.join(" · ")) + "</small>" : "");
+    note.style.display = "block";
+  }
+  var btn = document.getElementById("submitBtn");
+  if(btn) btn.disabled = submitInFlight || !calCanBook();
+}
 var selected = null; /* dateStr chosen for the booking form */
 var infoDay = null; /* dateStr whose booked/free times are shown under the calendar */
 var DAY_START_MIN = 480; /* earliest start 08:00 */
@@ -2783,6 +2872,12 @@ function renderCal(){
       if(date < today){
         btn.classList.add("past"); btn.disabled = true;
         btn.setAttribute("aria-label", fmtDate(ds));
+      } else if(!calCanBook()){
+        /* Fail closed: until the holiday list has loaded (live or
+           saved copy), no future date can be selected. */
+        btn.classList.add("locked");
+        btn.disabled = true;
+        btn.setAttribute("aria-label", fmtDate(ds) + " — " + (t().calLoading || ""));
       } else {
         var state = dayState(ds);
         btn.classList.add(state);
@@ -2906,8 +3001,16 @@ function updateTimeSummary(){
 document.getElementById("fStart").addEventListener("change", updateTimeSummary);
 document.getElementById("fDuration").addEventListener("change", updateTimeSummary);
 
-function loadTaken(){
-  return rpc("bubble_taken_dates", {}).then(function(data){
+function loadTaken(attempt){
+  attempt = attempt || 0;
+  takenLoading = true;
+  updateCalNote();
+  return rpcRead("bubble_taken_dates").then(function(data){
+    if(data && !Array.isArray(data) && data.ok === false){
+      var e0 = new Error(String(data.error || data.code || "availability failed"));
+      e0.code = String(data.error || data.code || "availability_failed");
+      throw e0;
+    }
     bookingsByDate = {};
     (Array.isArray(data) ? data : []).forEach(function(r){
       if(!r || !r.booking_date) return;
@@ -2916,12 +3019,25 @@ function loadTaken(){
       if(!bookingsByDate[ds]) bookingsByDate[ds] = [];
       bookingsByDate[ds].push(normSlot(r));
     });
-    document.getElementById("calNote").style.display = "none";
+    takenLoaded = true;
+    takenLoadFailed = false;
+    takenLoading = false;
+    takenError = "";
     if(selected && (dayState(selected) === "taken" || dayState(selected) === "holiday")) selected = null;
-    renderCal(); updateSelBox(); renderDayInfo(); updateTimeSummary();
-  }).catch(function(){
-    document.getElementById("calNote").style.display = "block";
-    renderCal();
+    renderCal(); updateSelBox(); renderDayInfo(); updateTimeSummary(); updateCalNote();
+    return true;
+  }).catch(function(err){
+    if(attempt < 2){
+      return new Promise(function(resolve){
+        setTimeout(function(){ resolve(loadTaken(attempt + 1)); }, 1200 * (attempt + 1));
+      });
+    }
+    /* Keep any previously loaded bookings; show the warning + code. */
+    takenLoading = false;
+    takenLoadFailed = true;
+    takenError = calErrCode(err);
+    renderCal(); updateCalNote();
+    return false;
   });
 }
 
@@ -2967,25 +3083,84 @@ function expandBlocked(res){
   });
   return byDate;
 }
-function loadBlocked(){
-  return rpc("bubble_blocked_list", {}).then(function(res){
-    if(res && res.ok === false) throw new Error("blocked list failed");
+function saveBlockedCache(){
+  try{
+    localStorage.setItem(BLOCKED_CACHE_KEY, JSON.stringify({
+      savedAt: new Date().toISOString(),
+      dates: blockedList
+    }));
+  }catch(e){ /* storage unavailable — live list still applies */ }
+}
+/* Last successful holiday list saved on this device, or null.
+   An empty saved list is a real answer (no holidays), not a miss. */
+function readBlockedCache(){
+  try{
+    var raw = localStorage.getItem(BLOCKED_CACHE_KEY);
+    if(!raw) return null;
+    var parsed = JSON.parse(raw);
+    var dates = Array.isArray(parsed) ? parsed : parsed && parsed.dates;
+    if(!Array.isArray(dates)) return null;
+    return dates.filter(function(d){ return d && validDateStr(d.date); })
+      .map(function(d){ return { date: validDateStr(d.date), reason: String(d.reason || "") }; });
+  }catch(e){ return null; }
+}
+function applyBlockedList(list){
+  blockedList = list.slice().sort(function(a,b){ return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
+  blockedByDate = {};
+  blockedList.forEach(function(d){ blockedByDate[d.date] = { reason: d.reason || "" }; });
+  if(selected && isBlocked(selected)) selected = null;
+}
+function loadBlocked(attempt){
+  attempt = attempt || 0;
+  blockedLoading = true;
+  updateCalNote();
+  return rpcRead("bubble_blocked_list").then(function(res){
+    if(res && res.ok === false){
+      var e0 = new Error(String(res.error || res.code || "blocked list failed"));
+      e0.code = String(res.error || res.code || "blocked_list_failed");
+      throw e0;
+    }
     blockedByDate = expandBlocked(res);
     blockedList = Object.keys(blockedByDate).sort().map(function(ds){
       return { date: ds, reason: blockedByDate[ds].reason || "" };
     });
     blockedLoadFailed = false;
     blockedLoaded = true;
+    blockedFromCache = false;
+    blockedLoading = false;
+    blockedError = "";
+    saveBlockedCache();
     if(selected && isBlocked(selected)) selected = null;
-    renderCal(); updateSelBox(); renderDayInfo(); updateTimeSummary();
+    renderCal(); updateSelBox(); renderDayInfo(); updateTimeSummary(); updateCalNote();
     if(typeof renderAdminHolidays === "function") renderAdminHolidays();
     return true;
-  }).catch(function(){
-    /* Holiday list unavailable (e.g. RPC not deployed yet): keep the
-       calendar working with bookings only, never break the page. */
+  }).catch(function(err){
+    if(attempt < 2){
+      return new Promise(function(resolve){
+        setTimeout(function(){ resolve(loadBlocked(attempt + 1)); }, 1200 * (attempt + 1));
+      });
+    }
+    /* Live holiday list unavailable. Fall back to the last saved
+       list (or the one already loaded this session); with neither,
+       fail closed — dates stay locked and booking cannot be sent. */
+    blockedLoading = false;
     blockedLoadFailed = true;
-    blockedLoaded = false;
-    renderCal();
+    blockedError = calErrCode(err);
+    if(blockedLoaded){
+      blockedFromCache = true; /* in-memory list from earlier success */
+    } else {
+      var cached = readBlockedCache();
+      if(cached){
+        applyBlockedList(cached);
+        blockedFromCache = true;
+      } else {
+        blockedByDate = {};
+        blockedList = [];
+        blockedFromCache = false;
+        selected = null;
+      }
+    }
+    renderCal(); updateSelBox(); renderDayInfo(); updateTimeSummary(); updateCalNote();
     if(typeof renderAdminHolidays === "function") renderAdminHolidays();
     return false;
   });
@@ -3123,6 +3298,13 @@ function showBookingError(kind, detail, bookedDate){
 }
 document.getElementById("bookForm").addEventListener("submit", function(e){
   e.preventDefault();
+  if(!calCanBook()){
+    /* Fail closed: no booking is sent until holidays are known. */
+    showMsg("err", t().calFailClosed +
+      (blockedError ? ' <small class="err-detail">' + esc(t().errCodeLbl || "Error code: ") + esc(blockedError) + "</small>" : ""));
+    document.getElementById("book").scrollIntoView({behavior:"smooth"});
+    return;
+  }
   if(!selected){ showMsg("err", t().pickDate); document.getElementById("book").scrollIntoView({behavior:"smooth"}); return; }
   if(isBlocked(selected)){
     infoDay = selected; selected = null;
@@ -3161,6 +3343,7 @@ document.getElementById("bookForm").addEventListener("submit", function(e){
   };
   var btn = document.getElementById("submitBtn");
   var orig = btn.textContent;
+  submitInFlight = true;
   btn.disabled = true; btn.textContent = t().sending;
   rpc("bubble_create_booking", {
     p_date: booking.date,
@@ -3173,7 +3356,7 @@ document.getElementById("bookForm").addEventListener("submit", function(e){
     p_duration: booking.duration,
     p_start_min: booking.start
   }).then(function(res){
-    btn.disabled = false; btn.textContent = orig;
+    submitInFlight = false; btn.textContent = orig; updateCalNote();
     var okRes = res === true || (res && (res.ok === true || res.id || res.booking_id));
     if(okRes){
       /* Show success first; notifying Vera happens afterwards in its
@@ -3194,7 +3377,7 @@ document.getElementById("bookForm").addEventListener("submit", function(e){
       showBookingError(bookingErrKind(detail), detail, bookedDate);
     }
   }).catch(function(err){
-    btn.disabled = false; btn.textContent = orig;
+    submitInFlight = false; btn.textContent = orig; updateCalNote();
     var detail = bookingErrText(null, err) || "unknown";
     showBookingError(bookingErrKind(detail), detail, bookedDate);
   });
@@ -4289,7 +4472,7 @@ function updateAdminBadges(){
   setTileBadge("badgeBookings", pending ? toolFill(at().pendingBadge, {n:pending}) : "");
   setTileBadge("badgeGallery", (typeof adminGalPhotos!=="undefined" && adminGalPhotos.length)
     ? toolFill(at().photosBadge, {n:adminGalPhotos.length}) : "");
-  var hol = (typeof blockedRanges==="function" && blockedLoaded) ? blockedRanges().length : 0;
+  var hol = (typeof blockedRanges==="function" && (blockedLoaded || blockedFromCache)) ? blockedRanges().length : 0;
   setTileBadge("badgeHolidays", hol ? toolFill(at().holidaysBadge, {n:hol}) : "");
   var visitsToday = (typeof visitStatsData!=="undefined" && visitStatsData && visitStatsData.today)
     ? Number(visitStatsData.today.visits||0) : 0;
