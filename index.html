@@ -2722,20 +2722,84 @@ function calErrCode(err){
   if(!err) return "";
   return String(err.code || err.detail || err.message || err).slice(0, 160);
 }
-/* Read-only RPC with a timeout, so a hung connection fails closed
-   with a code instead of leaving the calendar loading forever. */
-function rpcRead(fn){
+/* Read-only RPC, hardened against dropped connections.
+   Diagnosed 2026-12-26: the Supabase edge intermittently closes
+   connections without a response (~1 in 3 requests from outside),
+   which the browser reports as a plain "network" fetch failure and
+   which can exhaust a short retry loop, leaving booking paused.
+   So: up to 8 attempts with backoff, alternating the normal POST
+   with a simple GET (apikey in the query, no custom headers, so no
+   CORS preflight), 8s timeout per attempt. Only network/timeout/5xx
+   failures are retried; a 4xx answer is final. */
+function rpcGet(fn){
+  return fetch(SUPABASE_URL + "/rest/v1/rpc/" + fn +
+      "?apikey=" + encodeURIComponent(SUPABASE_ANON_KEY), {
+    method: "GET",
+    mode: "cors",
+    credentials: "omit",
+    cache: "no-store"
+  }).then(function(r){
+    return r.text().then(function(txt){
+      var data = null;
+      if(txt){ try{ data = JSON.parse(txt); }catch(e){ data = null; } }
+      if(!r.ok){
+        var err = new Error("HTTP " + r.status);
+        err.status = r.status;
+        err.code = (data && (data.code || data.error)) || ("HTTP " + r.status);
+        err.detail = err.message;
+        throw err;
+      }
+      return data;
+    });
+  }, function(netErr){
+    var err = new Error("network · " + ((netErr && netErr.message) || "fetch failed"));
+    err.code = "network";
+    err.detail = err.message.slice(0, 300);
+    throw err;
+  });
+}
+function rpcReadOnce(fn, useGet){
   return Promise.race([
-    rpc(fn, {}),
+    useGet ? rpcGet(fn) : rpc(fn, {}),
     new Promise(function(resolve, reject){
       setTimeout(function(){
         var err = new Error("timeout");
         err.code = "timeout";
         reject(err);
-      }, 12000);
+      }, 8000);
     })
   ]);
 }
+function rpcRead(fn, attempt){
+  attempt = attempt || 0;
+  /* GET first: measured 2026-12-26 it dropped far less often than
+     POST (1/10 vs 6/10); POST stays as the alternate route. */
+  return rpcReadOnce(fn, attempt % 2 === 0).catch(function(err){
+    var retryable = !err || !err.status || err.status >= 500 ||
+      err.code === "network" || err.code === "timeout";
+    if(!retryable || attempt >= 7) throw err;
+    var wait = Math.min(600 * (attempt + 1), 3000) + Math.random() * 400;
+    return new Promise(function(resolve){
+      setTimeout(function(){ resolve(rpcRead(fn, attempt + 1)); }, wait);
+    });
+  });
+}
+/* If the calendar still could not load, keep trying in the
+   background (and immediately when the connection returns) instead
+   of staying paused until a manual refresh. */
+var calRetryTimer = null;
+function scheduleCalRetry(){
+  if(calRetryTimer) return;
+  calRetryTimer = setTimeout(function(){
+    calRetryTimer = null;
+    if(blockedLoadFailed) loadBlocked();
+    if(takenLoadFailed) loadTaken();
+  }, 15000);
+}
+window.addEventListener("online", function(){
+  if(blockedLoadFailed) loadBlocked();
+  if(takenLoadFailed) loadTaken();
+});
 function updateCalNote(){
   var note = document.getElementById("calNote");
   if(!note) return;
@@ -3027,12 +3091,9 @@ function loadTaken(attempt){
     renderCal(); updateSelBox(); renderDayInfo(); updateTimeSummary(); updateCalNote();
     return true;
   }).catch(function(err){
-    if(attempt < 2){
-      return new Promise(function(resolve){
-        setTimeout(function(){ resolve(loadTaken(attempt + 1)); }, 1200 * (attempt + 1));
-      });
-    }
-    /* Keep any previously loaded bookings; show the warning + code. */
+    /* rpcRead already retried hard; keep any previously loaded
+       bookings, show the warning + code, retry in background. */
+    scheduleCalRetry();
     takenLoading = false;
     takenLoadFailed = true;
     takenError = calErrCode(err);
@@ -3135,11 +3196,7 @@ function loadBlocked(attempt){
     if(typeof renderAdminHolidays === "function") renderAdminHolidays();
     return true;
   }).catch(function(err){
-    if(attempt < 2){
-      return new Promise(function(resolve){
-        setTimeout(function(){ resolve(loadBlocked(attempt + 1)); }, 1200 * (attempt + 1));
-      });
-    }
+    scheduleCalRetry();
     /* Live holiday list unavailable. Fall back to the last saved
        list (or the one already loaded this session); with neither,
        fail closed — dates stay locked and booking cannot be sent. */
